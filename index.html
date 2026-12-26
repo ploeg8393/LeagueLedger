@@ -7,7 +7,10 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="League Ledger" />
-  <title>League Ledger V5.133 — Multi-Season Analytics</title>
+  <title>League Ledger V5.134 — Multi-Season Analytics</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;700&family=Barlow:wght@400;600;700&family=DM+Sans:wght@400;600;700&family=Exo+2:wght@400;600;700&family=Figtree:wght@400;600;700&family=Fira+Sans:wght@400;600;700&family=IBM+Plex+Sans:wght@400;600;700&family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@400;600;700&family=Manrope:wght@400;600;700&family=Montserrat:wght@400;600;700&family=Outfit:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;600;700&family=Poppins:wght@400;600;700&family=Rubik:wght@400;600;700&family=Sora:wght@400;600;700&family=Space+Grotesk:wght@400;600;700&family=Urbanist:wght@400;600;700&family=Work+Sans:wght@400;600;700&display=swap" />
   <style>
     :root {
       color-scheme: dark;
@@ -36,6 +39,7 @@
       --nav-height: 62px;
       --header-height: 76px;
       --radius: 10px;
+      --app-font-family: var(--app-font-family);
     }
 
     * {
@@ -374,6 +378,10 @@
       flex-wrap: wrap;
       margin-bottom: 12px;
       align-items: center;
+    }
+
+    select, input[type="text"], input[type="password"], button {
+      font-family: inherit;
     }
 
     select, input[type="text"], input[type="password"] {
@@ -1808,7 +1816,7 @@
     .trade-viz-stack {
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 7px;
     }
 
     .trade-viz-panel {
@@ -1816,7 +1824,7 @@
       border: 1px solid var(--border);
       border-left: 4px solid var(--team-color, var(--accent));
       border-radius: 9px;
-      padding: 10px 12px;
+      padding: 7px 10px;
     }
 
     .trade-viz-panel-head {
@@ -4122,7 +4130,7 @@
 
   <div class="app-top-banner" id="topAppBanner">
     <span>League Ledger</span>
-    <button type="button" class="version-pill version-pill-btn" id="appVersionBadge" onclick="openChangelogModal()" title="View Release Notes &amp; Update History">V5.133 Beta Build • Updates</button>
+    <button type="button" class="version-pill version-pill-btn" id="appVersionBadge" onclick="openChangelogModal()" title="View Release Notes &amp; Update History">V5.134 Beta Build • Updates</button>
   </div>
 
   <div id="loadingSplashScreen" class="loading-splash hidden" role="status" aria-live="polite">
@@ -6247,6 +6255,18 @@
           <div id="colorPaletteGrid" class="palette-grid"></div>
         </div>
 
+        <!-- Group 2C: Sleek Font Selector (20 Fonts) -->
+        <div class="settings-group">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">
+            <strong style="font-size:12.5px; text-transform:uppercase; letter-spacing:0.03em;">Font Family</strong>
+            <span class="badge badge-neutral" id="activeFontFamilyBadge">System UI</span>
+          </div>
+          <p style="font-size:11.5px; color:var(--text-secondary); margin-bottom:8px;">
+            Choose from 20 sleek modern fonts:
+          </p>
+          <select id="fontFamilySelect" onchange="setFontFamily(this.value)" aria-label="Font Family" style="width:100%;"></select>
+        </div>
+
         <!-- Group 3: Font Size -->
         <div class="settings-group">
           <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">
@@ -6621,7 +6641,7 @@
     /* ==========================================================================
        1. HARDCODED LEAGUE ID, CACHE KEYS & AUTOMATIC THEME SYNC
        ========================================================================== */
-    const APP_VERSION = "V5.133";
+    const APP_VERSION = "V5.134";
     const CUSTOM_RULES_LEAGUE_ID = "";
     const TALLY_FEEDBACK_URL = "https://tally.so/r/Vp0dxE";
     const SLEEPER_BASE = "https://api.sleeper.app/v1";
@@ -6630,9 +6650,72 @@
     const LAYOUT_MODE_STORAGE_KEY = "league_ledger_layout_mode_v1";
     const COLOR_PALETTE_STORAGE_KEY = "league_ledger_color_palette_v1";
 
+    const FONT_FAMILY_STORAGE_KEY = "league_ledger_font_family_v1";
+
+    const SLEEK_FONTS = [
+      { id: "system", name: "System UI (Default)", stack: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif' },
+      { id: "inter", name: "Inter", stack: '"Inter", -apple-system, BlinkMacSystemFont, sans-serif' },
+      { id: "plus_jakarta", name: "Plus Jakarta Sans", stack: '"Plus Jakarta Sans", -apple-system, sans-serif' },
+      { id: "dm_sans", name: "DM Sans", stack: '"DM Sans", -apple-system, sans-serif' },
+      { id: "space_grotesk", name: "Space Grotesk", stack: '"Space Grotesk", -apple-system, sans-serif' },
+      { id: "outfit", name: "Outfit", stack: '"Outfit", -apple-system, sans-serif' },
+      { id: "manrope", name: "Manrope", stack: '"Manrope", -apple-system, sans-serif' },
+      { id: "sora", name: "Sora", stack: '"Sora", -apple-system, sans-serif' },
+      { id: "figtree", name: "Figtree", stack: '"Figtree", -apple-system, sans-serif' },
+      { id: "urbanist", name: "Urbanist", stack: '"Urbanist", -apple-system, sans-serif' },
+      { id: "work_sans", name: "Work Sans", stack: '"Work Sans", -apple-system, sans-serif' },
+      { id: "ibm_plex", name: "IBM Plex Sans", stack: '"IBM Plex Sans", -apple-system, sans-serif' },
+      { id: "barlow", name: "Barlow", stack: '"Barlow", -apple-system, sans-serif' },
+      { id: "archivo", name: "Archivo", stack: '"Archivo", -apple-system, sans-serif' },
+      { id: "rubik", name: "Rubik", stack: '"Rubik", -apple-system, sans-serif' },
+      { id: "poppins", name: "Poppins", stack: '"Poppins", -apple-system, sans-serif' },
+      { id: "montserrat", name: "Montserrat", stack: '"Montserrat", -apple-system, sans-serif' },
+      { id: "fira_sans", name: "Fira Sans", stack: '"Fira Sans", -apple-system, sans-serif' },
+      { id: "exo2", name: "Exo 2", stack: '"Exo 2", -apple-system, sans-serif' },
+      { id: "jetbrains_mono", name: "JetBrains Mono", stack: '"JetBrains Mono", ui-monospace, SFMono-Regular, monospace' }
+    ];
+
+    let activeFontFamilyId = "system";
+
+    function applyFontFamily(fontId, persist = true) {
+      const fontObj = SLEEK_FONTS.find(f => f.id === fontId) || SLEEK_FONTS[0];
+      activeFontFamilyId = fontObj.id;
+      document.documentElement.style.setProperty("--app-font-family", fontObj.stack);
+
+      const sel = document.getElementById("fontFamilySelect");
+      if (sel && sel.value !== fontObj.id) sel.value = fontObj.id;
+      const badge = document.getElementById("activeFontFamilyBadge");
+      if (badge) badge.textContent = fontObj.name.replace(" (Default)", "");
+
+      if (persist) {
+        try { localStorage.setItem(FONT_FAMILY_STORAGE_KEY, fontObj.id); } catch (e) {}
+      }
+    }
+
+    function setFontFamily(fontId) {
+      applyFontFamily(fontId, true);
+    }
+
+    function populateFontFamilySelect() {
+      const sel = document.getElementById("fontFamilySelect");
+      if (!sel) return;
+      sel.innerHTML = SLEEK_FONTS.map(f =>
+        `<option value="${f.id}">${f.name}</option>`
+      ).join("");
+      sel.value = activeFontFamilyId;
+    }
+
+    function initFontFamily() {
+      let saved = "system";
+      try { saved = localStorage.getItem(FONT_FAMILY_STORAGE_KEY) || "system"; } catch (e) {}
+      populateFontFamilySelect();
+      applyFontFamily(saved, false);
+    }
+
     const COLOR_PALETTES = [
+      // ---- 4 KEPT FAVORITES (#1, #9, #17, #19) ----
       {
-        id: "slate_blue", name: "1. Slate Blue (Default)", mode: "dark",
+        id: "slate_blue", name: "1. Slate Blue (Kept)", mode: "dark",
         vars: {
           "--bg-canvas": "#161a1f", "--bg-surface": "#1f242b", "--bg-subtle": "#272d36", "--bg-hover": "#303742",
           "--border": "#363e4a", "--border-strong": "#475261", "--text-primary": "#e6ebf0", "--text-secondary": "#a2aebc", "--text-muted": "#7b8896",
@@ -6641,70 +6724,7 @@
         }
       },
       {
-        id: "midnight_ocean", name: "2. Midnight Ocean", mode: "dark",
-        vars: {
-          "--bg-canvas": "#0b1120", "--bg-surface": "#111b2e", "--bg-subtle": "#19263e", "--bg-hover": "#213250",
-          "--border": "#263858", "--border-strong": "#364e78", "--text-primary": "#eef4fc", "--text-secondary": "#9fb4d1", "--text-muted": "#6f86a8",
-          "--accent": "#38bdf8", "--accent-soft": "#13324a", "--accent-on": "#082032", "--banner-start": "#0d1b32", "--banner-mid": "#153052",
-          "--win": "#4ade80", "--win-bg": "#123526", "--loss": "#fb7185", "--loss-bg": "#3e1b27", "--gold": "#fbbf24", "--gold-bg": "#3a2d15"
-        }
-      },
-      {
-        id: "emerald_turf", name: "3. Emerald Turf", mode: "dark",
-        vars: {
-          "--bg-canvas": "#0d1512", "--bg-surface": "#14201b", "--bg-subtle": "#1c2c25", "--bg-hover": "#243830",
-          "--border": "#294137", "--border-strong": "#3a5b4d", "--text-primary": "#e6f2ec", "--text-secondary": "#9eb8ac", "--text-muted": "#739184",
-          "--accent": "#34d399", "--accent-soft": "#163b2d", "--accent-on": "#072219", "--banner-start": "#10251c", "--banner-mid": "#193c2d",
-          "--win": "#4ade80", "--win-bg": "#163826", "--loss": "#f87171", "--loss-bg": "#3d1e20", "--gold": "#eab308", "--gold-bg": "#362d14"
-        }
-      },
-      {
-        id: "gridiron_gold", name: "4. Gridiron Gold", mode: "dark",
-        vars: {
-          "--bg-canvas": "#141311", "--bg-surface": "#1e1c18", "--bg-subtle": "#28251f", "--bg-hover": "#332f27",
-          "--border": "#3c372d", "--border-strong": "#524a3c", "--text-primary": "#f2efe9", "--text-secondary": "#bab2a2", "--text-muted": "#8c8475",
-          "--accent": "#e5b94c", "--accent-soft": "#3a2f16", "--accent-on": "#1a1407", "--banner-start": "#221c12", "--banner-mid": "#382d1a",
-          "--win": "#52c48c", "--win-bg": "#1b3629", "--loss": "#e57373", "--loss-bg": "#3c2022", "--gold": "#f5cb5c", "--gold-bg": "#3e3216"
-        }
-      },
-      {
-        id: "crimson_blitz", name: "5. Crimson Blitz", mode: "dark",
-        vars: {
-          "--bg-canvas": "#161113", "--bg-surface": "#21191c", "--bg-subtle": "#2c2125", "--bg-hover": "#382a2f",
-          "--border": "#423137", "--border-strong": "#594149", "--text-primary": "#f2e9ec", "--text-secondary": "#bfa8b0", "--text-muted": "#8f7981",
-          "--accent": "#f87171", "--accent-soft": "#431f24", "--accent-on": "#1c090b", "--banner-start": "#2b1419", "--banner-mid": "#441e26",
-          "--win": "#4cc38a", "--win-bg": "#193628", "--loss": "#fb7185", "--loss-bg": "#441c24", "--gold": "#e5b94c", "--gold-bg": "#3a2e18"
-        }
-      },
-      {
-        id: "royal_violet", name: "6. Royal Violet", mode: "dark",
-        vars: {
-          "--bg-canvas": "#120f1c", "--bg-surface": "#1b1629", "--bg-subtle": "#251f38", "--bg-hover": "#302847",
-          "--border": "#382f54", "--border-strong": "#4d4173", "--text-primary": "#eeeaf8", "--text-secondary": "#b2a8cc", "--text-muted": "#857aa3",
-          "--accent": "#a78bfa", "--accent-soft": "#312454", "--accent-on": "#150e29", "--banner-start": "#1e1635", "--banner-mid": "#2f2252",
-          "--win": "#4cc38a", "--win-bg": "#18372a", "--loss": "#f47280", "--loss-bg": "#3f1d28", "--gold": "#eab654", "--gold-bg": "#382d1a"
-        }
-      },
-      {
-        id: "amber_forge", name: "7. Amber Forge", mode: "dark",
-        vars: {
-          "--bg-canvas": "#16120f", "--bg-surface": "#211b16", "--bg-subtle": "#2c241d", "--bg-hover": "#382e25",
-          "--border": "#42362c", "--border-strong": "#59493b", "--text-primary": "#f4eee8", "--text-secondary": "#c2b3a5", "--text-muted": "#948476",
-          "--accent": "#fb923c", "--accent-soft": "#422714", "--accent-on": "#1d0f05", "--banner-start": "#2a1b10", "--banner-mid": "#422917",
-          "--win": "#4cc38a", "--win-bg": "#1b3628", "--loss": "#ef6c6c", "--loss-bg": "#3f1f20", "--gold": "#facc15", "--gold-bg": "#3d3314"
-        }
-      },
-      {
-        id: "cyber_teal", name: "8. Cyber Teal", mode: "dark",
-        vars: {
-          "--bg-canvas": "#0e1518", "--bg-surface": "#152024", "--bg-subtle": "#1d2b30", "--bg-hover": "#25373d",
-          "--border": "#2a3f47", "--border-strong": "#3b5863", "--text-primary": "#e8f3f5", "--text-secondary": "#9eb8bf", "--text-muted": "#729098",
-          "--accent": "#2dd4bf", "--accent-soft": "#143d3b", "--accent-on": "#06211f", "--banner-start": "#10282b", "--banner-mid": "#173d40",
-          "--win": "#4ade80", "--win-bg": "#153827", "--loss": "#f87171", "--loss-bg": "#3d1e23", "--gold": "#eab308", "--gold-bg": "#362d14"
-        }
-      },
-      {
-        id: "oled_carbon", name: "9. OLED Carbon", mode: "dark",
+        id: "oled_carbon", name: "2. OLED Carbon (Kept)", mode: "dark",
         vars: {
           "--bg-canvas": "#08090b", "--bg-surface": "#121418", "--bg-subtle": "#1b1e24", "--bg-hover": "#252932",
           "--border": "#2a2f3a", "--border-strong": "#3d4454", "--text-primary": "#f1f3f7", "--text-secondary": "#a1a8b6", "--text-muted": "#737b8a",
@@ -6713,70 +6733,7 @@
         }
       },
       {
-        id: "nordic_frost", name: "10. Nordic Frost", mode: "dark",
-        vars: {
-          "--bg-canvas": "#1c212b", "--bg-surface": "#252c38", "--bg-subtle": "#2e3645", "--bg-hover": "#384254",
-          "--border": "#414c61", "--border-strong": "#53617a", "--text-primary": "#eceff4", "--text-secondary": "#b5c0d0", "--text-muted": "#8896ab",
-          "--accent": "#88c0d0", "--accent-soft": "#283e4a", "--accent-on": "#142026", "--banner-start": "#242e3d", "--banner-mid": "#2f3e52",
-          "--win": "#a3be8c", "--win-bg": "#2a3829", "--loss": "#bf616a", "--loss-bg": "#3e2429", "--gold": "#ebcb8b", "--gold-bg": "#3d3625"
-        }
-      },
-      {
-        id: "rosewood_dusk", name: "11. Rosewood Dusk", mode: "dark",
-        vars: {
-          "--bg-canvas": "#171116", "--bg-surface": "#221920", "--bg-subtle": "#2d222b", "--bg-hover": "#392b36",
-          "--border": "#443341", "--border-strong": "#5b4557", "--text-primary": "#f4ebf2", "--text-secondary": "#c2aebf", "--text-muted": "#937e90",
-          "--accent": "#fb7185", "--accent-soft": "#451e2c", "--accent-on": "#1f0911", "--banner-start": "#2b1623", "--banner-mid": "#422135",
-          "--win": "#4cc38a", "--win-bg": "#1a362a", "--loss": "#fca5a5", "--loss-bg": "#452126", "--gold": "#f0c265", "--gold-bg": "#3c301c"
-        }
-      },
-      {
-        id: "olive_camo", name: "12. Olive Camo", mode: "dark",
-        vars: {
-          "--bg-canvas": "#121611", "--bg-surface": "#1b2119", "--bg-subtle": "#242c21", "--bg-hover": "#2e382a",
-          "--border": "#364231", "--border-strong": "#4b5c44", "--text-primary": "#edf2e9", "--text-secondary": "#b0bda8", "--text-muted": "#82917a",
-          "--accent": "#a3e635", "--accent-soft": "#2c3d16", "--accent-on": "#131c06", "--banner-start": "#1c2617", "--banner-mid": "#2a3a22",
-          "--win": "#4ade80", "--win-bg": "#183823", "--loss": "#e57373", "--loss-bg": "#3b2121", "--gold": "#e5c158", "--gold-bg": "#383119"
-        }
-      },
-      {
-        id: "steel_indigo", name: "13. Steel Indigo", mode: "dark",
-        vars: {
-          "--bg-canvas": "#0f121e", "--bg-surface": "#171c2e", "--bg-subtle": "#202740", "--bg-hover": "#293252",
-          "--border": "#303a5e", "--border-strong": "#435182", "--text-primary": "#eef0fa", "--text-secondary": "#a9b2d1", "--text-muted": "#7b85a8",
-          "--accent": "#818cf8", "--accent-soft": "#252b57", "--accent-on": "#10132b", "--banner-start": "#171e38", "--banner-mid": "#242e57",
-          "--win": "#4cc38a", "--win-bg": "#17362b", "--loss": "#f87171", "--loss-bg": "#3d1e26", "--gold": "#fbbf24", "--gold-bg": "#382c16"
-        }
-      },
-      {
-        id: "copper_rust", name: "14. Copper Rust", mode: "dark",
-        vars: {
-          "--bg-canvas": "#171210", "--bg-surface": "#231b18", "--bg-subtle": "#2f2420", "--bg-hover": "#3c2e29",
-          "--border": "#473731", "--border-strong": "#614b43", "--text-primary": "#f5ede9", "--text-secondary": "#c4b1a8", "--text-muted": "#968279",
-          "--accent": "#e88d5d", "--accent-soft": "#42271b", "--accent-on": "#1f0f08", "--banner-start": "#2b1c16", "--banner-mid": "#452c22",
-          "--win": "#52c48c", "--win-bg": "#1b3628", "--loss": "#ef6c6c", "--loss-bg": "#401f20", "--gold": "#eab654", "--gold-bg": "#3b2f19"
-        }
-      },
-      {
-        id: "electric_lime", name: "15. Electric Lime", mode: "dark",
-        vars: {
-          "--bg-canvas": "#111413", "--bg-surface": "#1a1f1d", "--bg-subtle": "#232a27", "--bg-hover": "#2d3632",
-          "--border": "#35403b", "--border-strong": "#495952", "--text-primary": "#edf5f1", "--text-secondary": "#a6b8b0", "--text-muted": "#7a8f86",
-          "--accent": "#4ade80", "--accent-soft": "#193c27", "--accent-on": "#071f11", "--banner-start": "#14261c", "--banner-mid": "#1f3d2c",
-          "--win": "#4ade80", "--win-bg": "#183a26", "--loss": "#f87171", "--loss-bg": "#3c1e21", "--gold": "#facc15", "--gold-bg": "#3a3113"
-        }
-      },
-      {
-        id: "magenta_pulse", name: "16. Magenta Pulse", mode: "dark",
-        vars: {
-          "--bg-canvas": "#150f19", "--bg-surface": "#201726", "--bg-subtle": "#2b1f33", "--bg-hover": "#372842",
-          "--border": "#412f4f", "--border-strong": "#58406b", "--text-primary": "#f5ecf9", "--text-secondary": "#bfa8cc", "--text-muted": "#91799e",
-          "--accent": "#e879f9", "--accent-soft": "#401e4a", "--accent-on": "#1e0824", "--banner-start": "#271433", "--banner-mid": "#3f2052",
-          "--win": "#4cc38a", "--win-bg": "#18362a", "--loss": "#fb7185", "--loss-bg": "#421d2a", "--gold": "#f0c265", "--gold-bg": "#3a2e1a"
-        }
-      },
-      {
-        id: "glacier_silver", name: "17. Glacier Silver", mode: "dark",
+        id: "glacier_silver", name: "3. Glacier Silver (Kept)", mode: "dark",
         vars: {
           "--bg-canvas": "#1a1e24", "--bg-surface": "#232931", "--bg-subtle": "#2c343e", "--bg-hover": "#36404d",
           "--border": "#404b59", "--border-strong": "#556375", "--text-primary": "#f1f5f9", "--text-secondary": "#b4bfcc", "--text-muted": "#8794a3",
@@ -6785,16 +6742,7 @@
         }
       },
       {
-        id: "sunset_coral", name: "18. Sunset Coral", mode: "dark",
-        vars: {
-          "--bg-canvas": "#12131f", "--bg-surface": "#1b1d2e", "--bg-subtle": "#24273d", "--bg-hover": "#2f334f",
-          "--border": "#363b5c", "--border-strong": "#4b527d", "--text-primary": "#f2f0f7", "--text-secondary": "#b1b0cc", "--text-muted": "#8282a3",
-          "--accent": "#ff7a59", "--accent-soft": "#422424", "--accent-on": "#1f0b06", "--banner-start": "#231a2e", "--banner-mid": "#3b2333",
-          "--win": "#4cc38a", "--win-bg": "#18362b", "--loss": "#fb7185", "--loss-bg": "#401d28", "--gold": "#fbbf24", "--gold-bg": "#3a2d17"
-        }
-      },
-      {
-        id: "muted_stone_light", name: "19. Muted Stone (Light)", mode: "light",
+        id: "muted_stone_light", name: "4. Muted Stone (Light • Kept)", mode: "light",
         vars: {
           "--bg-canvas": "#e5e9ef", "--bg-surface": "#f3f5f8", "--bg-subtle": "#e9edf3", "--bg-hover": "#dce3ec",
           "--border": "#cbd3df", "--border-strong": "#aeb9ca", "--text-primary": "#16202e", "--text-secondary": "#46556b", "--text-muted": "#64748b",
@@ -6802,13 +6750,150 @@
           "--win": "#15803d", "--win-bg": "#dcfce7", "--loss": "#b91c1c", "--loss-bg": "#fee2e2", "--gold": "#a16207", "--gold-bg": "#fef3c7"
         }
       },
+      // ---- 8 NEW DARK PALETTES ----
       {
-        id: "warm_parchment_light", name: "20. Warm Parchment (Light)", mode: "light",
+        id: "obsidian_ice", name: "5. Obsidian Ice", mode: "dark",
         vars: {
-          "--bg-canvas": "#eae7df", "--bg-surface": "#f6f4ee", "--bg-subtle": "#edeae1", "--bg-hover": "#e1ddd1",
-          "--border": "#d0cabd", "--border-strong": "#b5ad9d", "--text-primary": "#1f1d19", "--text-secondary": "#544e43", "--text-muted": "#756d5f",
-          "--accent": "#0f766e", "--accent-soft": "#d4f0ec", "--accent-on": "#ffffff", "--banner-start": "#dfd9cc", "--banner-mid": "#d3ccb9",
+          "--bg-canvas": "#0d1117", "--bg-surface": "#161b22", "--bg-subtle": "#1f2630", "--bg-hover": "#28313e",
+          "--border": "#303a48", "--border-strong": "#445266", "--text-primary": "#ecf2f8", "--text-secondary": "#9fb1c6", "--text-muted": "#728499",
+          "--accent": "#7dd3fc", "--accent-soft": "#163547", "--accent-on": "#08202e", "--banner-start": "#101b27", "--banner-mid": "#192d40",
+          "--win": "#4ade80", "--win-bg": "#133322", "--loss": "#f87171", "--loss-bg": "#3a1c20", "--gold": "#fbbf24", "--gold-bg": "#362b12"
+        }
+      },
+      {
+        id: "graphite_mint", name: "6. Graphite Mint", mode: "dark",
+        vars: {
+          "--bg-canvas": "#121516", "--bg-surface": "#1b2021", "--bg-subtle": "#242b2c", "--bg-hover": "#2d3638",
+          "--border": "#364042", "--border-strong": "#4a575a", "--text-primary": "#ebf2f1", "--text-secondary": "#a3b5b2", "--text-muted": "#768a87",
+          "--accent": "#5eead4", "--accent-soft": "#183d38", "--accent-on": "#07211d", "--banner-start": "#142624", "--banner-mid": "#1d3b37",
+          "--win": "#4ade80", "--win-bg": "#163826", "--loss": "#f87171", "--loss-bg": "#3b1f22", "--gold": "#eab308", "--gold-bg": "#362e14"
+        }
+      },
+      {
+        id: "deep_cobalt", name: "7. Deep Cobalt", mode: "dark",
+        vars: {
+          "--bg-canvas": "#0c1322", "--bg-surface": "#141f36", "--bg-subtle": "#1c2b4a", "--bg-hover": "#25385e",
+          "--border": "#2d426e", "--border-strong": "#3e5991", "--text-primary": "#edf2fc", "--text-secondary": "#9eb2d6", "--text-muted": "#7085ad",
+          "--accent": "#3b82f6", "--accent-soft": "#1a3363", "--accent-on": "#ffffff", "--banner-start": "#111f3d", "--banner-mid": "#1b3363",
+          "--win": "#4cc38a", "--win-bg": "#153629", "--loss": "#f87171", "--loss-bg": "#3c1d26", "--gold": "#f59e0b", "--gold-bg": "#382912"
+        }
+      },
+      {
+        id: "charcoal_brass", name: "8. Charcoal Brass", mode: "dark",
+        vars: {
+          "--bg-canvas": "#151517", "--bg-surface": "#1f1f22", "--bg-subtle": "#29292d", "--bg-hover": "#34343a",
+          "--border": "#3e3e45", "--border-strong": "#54545e", "--text-primary": "#f0f0f2", "--text-secondary": "#aeaeb5", "--text-muted": "#808088",
+          "--accent": "#d4a853", "--accent-soft": "#382e1a", "--accent-on": "#1a1408", "--banner-start": "#221e17", "--banner-mid": "#362e1f",
+          "--win": "#4cc38a", "--win-bg": "#1a3629", "--loss": "#e57373", "--loss-bg": "#3b2024", "--gold": "#e5be5c", "--gold-bg": "#3c3119"
+        }
+      },
+      {
+        id: "pine_shadow", name: "9. Pine Shadow", mode: "dark",
+        vars: {
+          "--bg-canvas": "#0f1715", "--bg-surface": "#172320", "--bg-subtle": "#1f302c", "--bg-hover": "#283d38",
+          "--border": "#314a44", "--border-strong": "#43645c", "--text-primary": "#e9f3f0", "--text-secondary": "#a1bab3", "--text-muted": "#759189",
+          "--accent": "#4ade80", "--accent-soft": "#193c28", "--accent-on": "#071f11", "--banner-start": "#132620", "--banner-mid": "#1c3b31",
+          "--win": "#4ade80", "--win-bg": "#173825", "--loss": "#f87171", "--loss-bg": "#3b1f22", "--gold": "#eab308", "--gold-bg": "#362e14"
+        }
+      },
+      {
+        id: "titanium_slate", name: "10. Titanium Slate", mode: "dark",
+        vars: {
+          "--bg-canvas": "#17191c", "--bg-surface": "#212429", "--bg-subtle": "#2b2f36", "--bg-hover": "#353a43",
+          "--border": "#404650", "--border-strong": "#555d6b", "--text-primary": "#eef0f4", "--text-secondary": "#acb3bf", "--text-muted": "#7f8794",
+          "--accent": "#93c5fd", "--accent-soft": "#24344d", "--accent-on": "#0f1929", "--banner-start": "#1f242c", "--banner-mid": "#2c3442",
+          "--win": "#4cc38a", "--win-bg": "#1c382b", "--loss": "#e57373", "--loss-bg": "#3b2124", "--gold": "#e0b354", "--gold-bg": "#382f1d"
+        }
+      },
+      {
+        id: "night_plum", name: "11. Night Plum", mode: "dark",
+        vars: {
+          "--bg-canvas": "#14111a", "--bg-surface": "#1e1a26", "--bg-subtle": "#282333", "--bg-hover": "#332c42",
+          "--border": "#3e364f", "--border-strong": "#54496b", "--text-primary": "#f1edf7", "--text-secondary": "#b5abc7", "--text-muted": "#877d99",
+          "--accent": "#c084fc", "--accent-soft": "#36244f", "--accent-on": "#180c29", "--banner-start": "#221833", "--banner-mid": "#34244f",
+          "--win": "#4cc38a", "--win-bg": "#19362a", "--loss": "#fb7185", "--loss-bg": "#3f1d28", "--gold": "#eab654", "--gold-bg": "#382d1a"
+        }
+      },
+      {
+        id: "espresso_mocha", name: "12. Espresso Mocha", mode: "dark",
+        vars: {
+          "--bg-canvas": "#171311", "--bg-surface": "#221c19", "--bg-subtle": "#2d2622", "--bg-hover": "#38302b",
+          "--border": "#453b35", "--border-strong": "#5c4f47", "--text-primary": "#f4efec", "--text-secondary": "#bfb3ab", "--text-muted": "#8f837b",
+          "--accent": "#d9a066", "--accent-soft": "#3d2c1c", "--accent-on": "#1d1309", "--banner-start": "#281f1a", "--banner-mid": "#3d2f27",
+          "--win": "#52c48c", "--win-bg": "#1c3629", "--loss": "#e57373", "--loss-bg": "#3d2022", "--gold": "#eab654", "--gold-bg": "#3a2f18"
+        }
+      },
+      // ---- 8 NEW LIGHT PALETTES ----
+      {
+        id: "arctic_day_light", name: "13. Arctic Day (Light)", mode: "light",
+        vars: {
+          "--bg-canvas": "#edf2f7", "--bg-surface": "#ffffff", "--bg-subtle": "#f4f7fb", "--bg-hover": "#e4ecf5",
+          "--border": "#d2dce8", "--border-strong": "#b4c3d6", "--text-primary": "#0f172a", "--text-secondary": "#475569", "--text-muted": "#64748b",
+          "--accent": "#0284c7", "--accent-soft": "#e0f2fe", "--accent-on": "#ffffff", "--banner-start": "#dbeafe", "--banner-mid": "#bae6fd",
+          "--win": "#15803d", "--win-bg": "#dcfce7", "--loss": "#b91c1c", "--loss-bg": "#fee2e2", "--gold": "#a16207", "--gold-bg": "#fef3c7"
+        }
+      },
+      {
+        id: "crisp_paper_light", name: "14. Crisp Paper (Light)", mode: "light",
+        vars: {
+          "--bg-canvas": "#f1f3f5", "--bg-surface": "#ffffff", "--bg-subtle": "#f8f9fa", "--bg-hover": "#e9ecef",
+          "--border": "#dee2e6", "--border-strong": "#ced4da", "--text-primary": "#181c20", "--text-secondary": "#495057", "--text-muted": "#6c757d",
+          "--accent": "#1d4ed8", "--accent-soft": "#dbeafe", "--accent-on": "#ffffff", "--banner-start": "#e2e8f0", "--banner-mid": "#cbd5e1",
+          "--win": "#15803d", "--win-bg": "#dcfce7", "--loss": "#c92a2a", "--loss-bg": "#ffe3e3", "--gold": "#b45309", "--gold-bg": "#fef3c7"
+        }
+      },
+      {
+        id: "sage_mist_light", name: "15. Sage Mist (Light)", mode: "light",
+        vars: {
+          "--bg-canvas": "#e6ece8", "--bg-surface": "#f5f8f6", "--bg-subtle": "#ebf1ed", "--bg-hover": "#dce6df",
+          "--border": "#c9d6cd", "--border-strong": "#aebfb3", "--text-primary": "#16241c", "--text-secondary": "#445c4e", "--text-muted": "#637d6e",
+          "--accent": "#15803d", "--accent-soft": "#d6f2df", "--accent-on": "#ffffff", "--banner-start": "#d4e3d9", "--banner-mid": "#c2d9c9",
+          "--win": "#15803d", "--win-bg": "#dcfce7", "--loss": "#b91c1c", "--loss-bg": "#fee2e2", "--gold": "#a16207", "--gold-bg": "#fef3c7"
+        }
+      },
+      {
+        id: "sandstone_light", name: "16. Sandstone (Light)", mode: "light",
+        vars: {
+          "--bg-canvas": "#ede7de", "--bg-surface": "#faf7f2", "--bg-subtle": "#f2ede4", "--bg-hover": "#e6dfd3",
+          "--border": "#d6ccbc", "--border-strong": "#bfb19b", "--text-primary": "#241e16", "--text-secondary": "#5c5142", "--text-muted": "#7d7160",
+          "--accent": "#b45309", "--accent-soft": "#f7e3cc", "--accent-on": "#ffffff", "--banner-start": "#e3d9c8", "--banner-mid": "#d6c8b2",
           "--win": "#15803d", "--win-bg": "#dcfce7", "--loss": "#b91c1c", "--loss-bg": "#fee2e2", "--gold": "#9a6700", "--gold-bg": "#fef3c7"
+        }
+      },
+      {
+        id: "nordic_snow_light", name: "17. Nordic Snow (Light)", mode: "light",
+        vars: {
+          "--bg-canvas": "#e5e9f0", "--bg-surface": "#f7f9fc", "--bg-subtle": "#eceff4", "--bg-hover": "#d8dee9",
+          "--border": "#cbd2df", "--border-strong": "#aeb8ca", "--text-primary": "#2e3440", "--text-secondary": "#4c566a", "--text-muted": "#6b778d",
+          "--accent": "#5e81ac", "--accent-soft": "#d8e4f2", "--accent-on": "#ffffff", "--banner-start": "#d8dee9", "--banner-mid": "#c8d3e3",
+          "--win": "#2e7d32", "--win-bg": "#dcfce7", "--loss": "#bf616a", "--loss-bg": "#fce4e6", "--gold": "#a16207", "--gold-bg": "#fef3c7"
+        }
+      },
+      {
+        id: "skyline_tint_light", name: "18. Skyline Tint (Light)", mode: "light",
+        vars: {
+          "--bg-canvas": "#e4edf5", "--bg-surface": "#f5f9fc", "--bg-subtle": "#eaf2f8", "--bg-hover": "#dae7f2",
+          "--border": "#c5d6e6", "--border-strong": "#a5bdd4", "--text-primary": "#132233", "--text-secondary": "#415970", "--text-muted": "#627b94",
+          "--accent": "#0369a1", "--accent-soft": "#d6ecfa", "--accent-on": "#ffffff", "--banner-start": "#cfe2f2", "--banner-mid": "#bdd8ee",
+          "--win": "#15803d", "--win-bg": "#dcfce7", "--loss": "#b91c1c", "--loss-bg": "#fee2e2", "--gold": "#a16207", "--gold-bg": "#fef3c7"
+        }
+      },
+      {
+        id: "lavender_cloud_light", name: "19. Lavender Cloud (Light)", mode: "light",
+        vars: {
+          "--bg-canvas": "#ebe9f5", "--bg-surface": "#f8f7fc", "--bg-subtle": "#f0eef8", "--bg-hover": "#e2dff0",
+          "--border": "#d2cde6", "--border-strong": "#b7afd4", "--text-primary": "#1e1a2e", "--text-secondary": "#4f476b", "--text-muted": "#70688c",
+          "--accent": "#6d28d9", "--accent-soft": "#e5dbff", "--accent-on": "#ffffff", "--banner-start": "#dfd9f2", "--banner-mid": "#d2c8ec",
+          "--win": "#15803d", "--win-bg": "#dcfce7", "--loss": "#b91c1c", "--loss-bg": "#fee2e2", "--gold": "#a16207", "--gold-bg": "#fef3c7"
+        }
+      },
+      {
+        id: "coastal_mint_light", name: "20. Coastal Mint (Light)", mode: "light",
+        vars: {
+          "--bg-canvas": "#e4f0ee", "--bg-surface": "#f4faf9", "--bg-subtle": "#eaf4f2", "--bg-hover": "#d9eae7",
+          "--border": "#c3dcd7", "--border-strong": "#a2c7c0", "--text-primary": "#122623", "--text-secondary": "#3d5e59", "--text-muted": "#5e807b",
+          "--accent": "#0d9488", "--accent-soft": "#cef2ed", "--accent-on": "#ffffff", "--banner-start": "#cde6e1", "--banner-mid": "#b9ddd6",
+          "--win": "#15803d", "--win-bg": "#dcfce7", "--loss": "#b91c1c", "--loss-bg": "#fee2e2", "--gold": "#a16207", "--gold-bg": "#fef3c7"
         }
       }
     ];
@@ -7546,6 +7631,7 @@
       if (clearBtn) clearBtn.classList.toggle("hidden", !activeId);
       updateHostBadgesUI();
       applyFontScale(currentFontScale);
+      populateFontFamilySelect();
       renderColorPalettePicker();
       document.getElementById("leagueIdModalBackdrop").classList.remove("hidden");
     }
@@ -23520,11 +23606,11 @@
       const ySpan = Math.max(1, maxY - minY);
 
       const W = 680;
-      const H = 195;
-      const padL = 38;
-      const padR = 16;
-      const padT = 18;
-      const padB = 26;
+      const H = 136;
+      const padL = 36;
+      const padR = 14;
+      const padT = 14;
+      const padB = 22;
       const plotW = W - padL - padR;
       const plotH = H - padT - padB;
 
@@ -23558,21 +23644,25 @@
 
       const renderSingleOwnerChart = (panelKey, sideRole, ownerMeta, ownColor, otherColor, preSeries, postSeries, preAvg, postAvg, otherPostAvg, sentLabels, gotLabels) => {
         const panelId = `${containerPrefix}_${panelKey}`;
-        const yTicks = [minY, minY + ySpan * 0.5, maxY];
-        const gridHtml = yTicks.map(tv => {
+        const yTicks = [minY, minY + ySpan * 0.25, minY + ySpan * 0.5, minY + ySpan * 0.75, maxY];
+        const gridHtml = yTicks.map((tv, tIdx) => {
           const yy = yForVal(tv).toFixed(1);
+          const isEdge = tIdx === 0 || tIdx === yTicks.length - 1;
+          const isMid = tIdx === 2;
+          const showLabel = isEdge || isMid;
           return `
-            <line x1="${padL}" y1="${yy}" x2="${W - padR}" y2="${yy}" stroke="rgba(162, 174, 188, 0.16)" stroke-width="1" />
-            <text x="${padL - 6}" y="${Number(yy) + 3.5}" text-anchor="end" fill="#7b8896" font-size="10" font-family="sans-serif">${tv.toFixed(0)}</text>
+            <line x1="${padL}" y1="${yy}" x2="${W - padR}" y2="${yy}" stroke="rgba(162, 174, 188, ${isEdge ? "0.22" : "0.14"})" stroke-width="1" stroke-dasharray="3 4" />
+            ${showLabel ? `<text x="${padL - 6}" y="${Number(yy) + 3.5}" text-anchor="end" fill="#7b8896" font-size="9.5" font-family="sans-serif">${tv.toFixed(0)}</text>` : ""}
           `;
         }).join("");
 
         const xLabelsHtml = allWeeks.map((wk, idx) => {
           const xx = xForIdx(idx).toFixed(1);
-          const showLbl = allWeeks.length <= 12 || idx % 2 === 0 || wk === tradeWeek;
-          return showLbl
-            ? `<text x="${xx}" y="${H - 7}" text-anchor="middle" fill="${wk === tradeWeek ? "#e6ebf0" : "#7b8896"}" font-weight="${wk === tradeWeek ? "700" : "400"}" font-size="10" font-family="sans-serif">W${wk}</text>`
-            : "";
+          const isMajorWk = wk === 1 || wk % 4 === 0 || wk === tradeWeek;
+          return `
+            <line x1="${xx}" y1="${padT}" x2="${xx}" y2="${padT + plotH}" stroke="rgba(162, 174, 188, ${isMajorWk ? "0.14" : "0.07"})" stroke-width="1" stroke-dasharray="2 4" />
+            <text x="${xx}" y="${H - 5}" text-anchor="middle" fill="${wk === tradeWeek ? "var(--text-primary)" : "#7b8896"}" font-weight="${wk === tradeWeek ? "700" : "400"}" font-size="9" font-family="sans-serif">W${wk}</text>
+          `;
         }).join("");
 
         const prePts = preSeries
@@ -32878,6 +32968,7 @@
       if (vBadge) vBadge.textContent = `${APP_VERSION} Beta Build`;
 
       initColorPalette();
+      initFontFamily();
       initLayoutMode();
       initFontScale();
 
@@ -32949,7 +33040,7 @@
     /* ==========================================================================
        RELEASE NOTES / CHANGELOG MODAL (AUTO-LOADS ./changelog.json WITH FALLBACK)
        ========================================================================== */
-    const DEFAULT_CHANGELOG_ENTRIES = [{"version": "V5.133", "title": "Always-Visible Secondary Menu, Full-Tab Menu Highlights & 20 Color Palettes", "category": "UI & Themes", "changes": ["Fixed secondary sub-menu tabs not displaying on initial page load by syncing the Desktop secondary rail immediately in applyLeagueModeUI(), renderAll(), and switchTab() (even when the default tab is already active) and keeping the rail visible across every tab without disappearing.", "Redesigned both primary and secondary navigation menus so the active highlight box fills the entire selected tab edge-to-edge, and styled inactive primary and secondary tab text as non-bold (regular weight) with bold text reserved strictly for the active tab.", "Added 20 selectable color palettes (18 dark themes + 2 muted light themes) directly inside the League & Display Settings pop-up with live color swatch previews and persistent localStorage saving."]}, {"version": "V5.132", "title": "Deduplicate Player Usage Scatter & Combined Accolades Overview (Medals Left + The Good & The Bad Right)", "category": "Rosters & Accolades", "changes": ["Fixed duplicate players appearing on the Player Usage Scatter plot by normalizing Sleeper and ESPN player IDs to a single canonical player key (via espn_id, defense team code, and name+position) and merging multi-manager stints into one unique entry per player when All Managers is selected.", "Combined League Overview & All-Time Accolades and Podium & Medal Count into a single 'Overview' page under the Accolades tab with Medal Counts running down the left and Accolades organized on the right.", "Added The Good accolades (All-Time Champ with exact Silvers → Bronzes → All-Time Wins → Points tie-breaker, Most Podiums, Highest Avg Score, Most Wins, Most Efficient, Best Draft Manager by yearly Draft-Only PF, and Luckiest Manager) and The Bad accolades (Lowest Win %, Most Playoffs Missed, Lowest Average Score, Least Efficient Manager, Worst Drafter, and Unluckiest Manager)."]}, {"version": "V5.131", "title": "Restore Missing Tab Functions, Full-Season Inline Waiver Analyzer, Week Filter & Global Password Lock", "category": "Bug Fix, Waivers & Security", "changes": ["Restored all 46 functions accidentally truncated in V5.130, fixing Rosters cards below Player Usage Scatter, Trades > Overview clicks, Trades > Manager Specific (All Managers + All Partners & Visualize), Add/Drop > Commissioner Transactions Moves pop-up, Draft tab, and Injuries tab.", "Updated switchTab() and renderTabByName() to render the Desktop secondary sub-menu rail before tab content with per-card error isolation so clicking Rosters always shows the secondary menu on the very first click.", "Added a Week filter dropdown (All Weeks / Week 1–18) and Week High→Low / Low→High sort options to Add/Drop > Overview.", "Upgraded the Waiver Move Analyzer to load full-season weekly NFL points (including Free Agent weeks via external player logs), denote Started / Benched / FA / Other Team status for every week, fix chart hover tooltips, and expand inline right inside the clicked waiver card in both Add/Drop > Overview and the Processed Waivers pop-up.", "Added a password gate (1235) to the Global tab so nothing in Global loads or queries Supabase until unlocked."]}, {"version": "V5.130", "title": "Inline Waiver Move Analyzer Inside Waivers Pop-Up", "category": "Waivers & UI", "changes": ["Updated the Processed Waivers, Adds & Drops pop-up so clicking Analyze opens the Waiver Move Analyzer inline in the same pop-up right below the selected waiver card, complete with an Avg Weekly / Combined Total switcher and collapse toggle."]}, {"version": "V5.129", "title": "Fix Mobile Draft Tab Render Freeze (Best Draft Picks & Lower Cards)", "category": "Bug Fix & Mobile Performance", "changes": ["Fixed an infinite Promise microtask re-render loop in renderNflTeamDraftTendency() and ensureEspnDraftTeamsForSeasons() that starved the mobile browser paint/event loop and stalled Best Draft Picks and all cards below it on the Draft tab.", "Added attempted-key tracking (espnDraftTeamAttemptedKeys) and Sleeper league completion marking so unresolved historical NFL team lookups never re-trigger endlessly, and ensured renderNflTeamDraftTendency() only re-renders when new teams are actually hydrated.", "Skipped hidden inline Desktop Draftboard rendering while in Mobile layout to eliminate unnecessary main-thread work on phones.", "Isolated every Draft tab card inside renderDraftAnalysis() with per-section error guards and added flex-wrap on .inj-detail-top cards for cleaner narrow-screen wrapping."]}, {"version": "V5.128", "title": "Compact Draft/Negotiator Accolades & Hover Explanations for All Accolades", "category": "Accolades & UI", "changes": ["Formatted Best Draft, Negotiator of the Year, and Zero Bargaining Skills accolades to display cleanly as count + years in parentheses (e.g., 3x Best Draft (2023, 2019, 2015)).", "Added instant hover tooltips (plus native title fallbacks) on every accolade in both the Desktop Manager Overview and Team Profile modal explaining what each accolade represents along with per-season point/net-move breakdowns."]}, {"version": "V5.127", "title": "Global Trades Local JSON & Search/Filters, Draft-Year NFL Teams, Waiver Move Analyzer & Draft/Negotiator Accolades", "category": "Global Database, Draft, Waivers & Accolades", "changes": ["Added Local Trades JSON file loading (supporting sleeper_live_trades.json) and a one-click Supabase DB ↔ Local JSON toggle button inside Global → Trades.", "Added a full Global Trades search & filter suite: player autocomplete search, Asset Type (All, Players Only, Includes Draft Picks, Draft Picks Only), Number of Players (1–5+), Format (Redraft, Keeper, Dynasty), Week (1–18), and Year — all clickable into the Trade Analyzer.", "Fixed NFL Team Draft Tendency to resolve each player's actual NFL team from the draft year (e.g., Kenneth Walker as SEA in 2025 instead of current team KC) using Sleeper draft metadata snapshots and season-specific Week 1 ESPN kona_player_info lookups.", "Made every waiver or free-agent move with both an added and dropped player clickable in Add/Drop → Overview and the Waivers, Adds & Drops popup to open an interactive Waiver Move Analyzer comparing pre-move vs. post-move weekly points and net gain/loss.", "Added three new yearly manager accolades: Best Draft (highest yearly Draft-Only PF), Negotiator of the Year (highest yearly Net Move), and Zero Bargaining Skills (worst yearly Net Move)."]}, {"version": "V5.126", "title": "Supabase-First League Finishes, Sleeper API Rate-Limit Cap & Python Uploader Upgrades", "category": "Global Database & Performance", "changes": ["Upgraded Global finish hydration in index.html to query league_type, is_best_ball, max_keepers, total_keepers, and finishes directly from Supabase first (0 Sleeper API calls for migrated leagues).", "Added a sliding-window Sleeper API rate limiter (<720 requests/min), 250ms inter-batch pacing, and automatic HTTP 429 Retry-After backoff for any leagues falling back to live Sleeper hydration.", "Updated both sleeper_trade_monitor_gui-v2.py and reset_and_upload_season_drafts.py to compute and upsert league_type, is_best_ball, max_keepers, total_keepers, finishes (jsonb), and draft_picks.is_keeper into Supabase, alongside supabase_schema_migration.sql."]}, {"version": "V5.125", "title": "Global League Type (Redraft / Keeper / Dynasty) & Max Keepers Filters", "category": "Global Database", "changes": ["Updated Global Sleeper hydration (fetchSleeperLeagueFinishes) to pull league settings.type (0=Redraft, 1=Keeper, 2=Dynasty) and per-roster keeper counts in parallel, caching them in league_ledger_global_finishes_v2.", "Added a League Type filter (All Types, Redraft Only, Keeper Only, Dynasty Only, No Dynasty) to the shared Global Draft filter bar.", "Added a Keeper Limit filter (Any Keepers, No Keepers (0), Max 1, Max 2, Max 3, Max 4, or Custom Max Keepers) that filters both Draft Pos vs. Avg Finish and Rd 1 + Rd 2 Combo Finish."]}, {"version": "V5.124", "title": "Global Paginated League Sampling, Custom League Count, Slot Stackup & Possible-Only Combo Picker", "category": "Global Database", "changes": ["Upgraded Global → Draft Pos vs. Avg Finish to paginate through Supabase draft_picks until it reaches the full requested number of completed Sleeper leagues (instead of stopping at 2,000 rows).", "Added a 'Custom #...' option with a manual numeric input to the # of Leagues selector, and shared the Season, League Size, and # of Leagues filter bar across both Draft Pos vs. Avg Finish and Rd 1 + Rd 2 Combo Finish.", "Made every Draft Slot (#1–#N) on both the Draft Pos vs. Avg Finish graph and summary table clickable to open a Slot Pick Stackup panel below (e.g., 27x - Player A, 22x - Player B).", "Replaced the static Top 40 ADP picker in Rd 1 + Rd 2 Combo Finish with a dynamic Filtered Database Player Picker that lists all Rd 1 players in the current filtered database, then narrows to only the Rd 2 players actually paired with your selected Rd 1 player."]}, {"version": "V5.123", "title": "Fix Global Draft Pos Graph Query & Top 40 ADP Timeout (HTTP 500)", "category": "Global Database & Bug Fix", "changes": ["Fixed 'No Round 1 draft picks found for the selected leagues in Supabase' in Global → Draft Pos vs. Avg Finish by querying draft_picks directly for round=1 (instead of sampling uncrawled league IDs from the leagues table first).", "Fixed Top 40 ADP HTTP 500 timeout by removing the full-table ORDER BY sort and querying pick_no <= 48 (limit 1000) so PostgreSQL returns fast, balanced Top-48 draft slices across leagues.", "Added automatic no-order fallback retry on HTTP 500 in Global Draft Pick Search to prevent statement timeouts on broad queries."]}, {"version": "V5.122", "title": "Fix Startup Freeze & Strict Lazy-Loading for Global Database", "category": "Bug Fix", "changes": ["Fixed a JavaScript syntax error in the Global Top 40 ADP picker that prevented the app from initializing past the 'Initializing league sync...' banner by switching to safe index-based selection (pickGlobalAdpPlayerByIdx).", "Confirmed and enforced strict lazy-loading for all Global Supabase queries and caches so nothing in the Global database runs until you open the Global tab."]}, {"version": "V5.121", "title": "Global Top 40 ADP Picker, Full Season Span Fix & Clickable Global Trade Analyzer", "category": "Global Database", "changes": ["Added a clickable Top 40 Players by ADP quick-picker inside Global → Draft → Rd 1 + Rd 2 Combo Finish so tapping any player automatically populates the R1 or R2 input slot.", "Updated the Global live DB stats header to query both leagues and draft_picks with null-safe ordering (nullslast) so the full season span is always reported accurately.", "Made every trade in Global → Trades → Recent Global Trades clickable to hydrate Sleeper league rosters/matchups and open the full Trade Visualizer / Analyzer modal."]}, {"version": "V5.120", "title": "Global Draft Position vs. Finish Graph, Rd 1 + Rd 2 Combo Explorer & Live DB Stats", "category": "Global Database", "changes": ["Built in your read-only Supabase publishable key as the default for the Global tab (with an optional override via 🔑 DB Key) and added a live database stats header showing exact row counts for leagues, draft_picks, trades, and available seasons.", "Added an interactive Draft Position vs. Average Finish line graph under Global → Draft with Season, League Size, and Sample Size controls, inverted finish Y-axis (#1 at top), parity & league midpoint reference lines, hover tooltips, and a summary table powered by Supabase Round 1 picks + cached Sleeper final standings hydration.", "Added a Round 1 + Round 2 Draft Combo Finish Explorer under Global → Draft so you can pick Player A (Rd 1) and Player B (Rd 2, optional) to see average finishing position, title/podium/playoff rates, finish distribution cards, and every matching team across global Sleeper leagues."]}, {"version": "V5.119", "title": "Global Menu (Draft & Trades Database Submenus)", "category": "Global Database", "changes": ["Added a new top-level Global menu tab with Draft and Trades submenus (integrated with the desktop sub-menu rail and mobile navigation).", "Connected the Global Draft submenu directly to your Supabase PostgreSQL database (tatldntxseqyozogrggi.supabase.co) via PostgREST with local publishable/anon key storage, player name/ID search, Season, Position, Round, and Row Limit filters, plus ADP/range summary badges and clickable player results.", "Added the Global Trades submenu wired to your Supabase trades table with a quick connection check and recent trades loader."]}, {"version": "V5.118", "title": "Historical ESPN NFL Team Resolution for Draft Tendency", "category": "Draft Analytics & Bug Fix", "changes": ["Fixed historical ESPN draft picks showing up as UNK in the NFL Team Draft Tendency matrix by adding multi-stage team resolution: name/position and D/ST nickname matching against Sleeper's directory, bulk per-season ESPN kona_player_info lookups (2018+), and ESPN public athlete API lookups for older/retired players (2011–2017), cached locally in localStorage.", "Saved nfl_team directly on newly fetched ESPN draft_picks so future syncs resolve immediately."]}, {"version": "V5.117", "title": "Clickable NFL Draft Tendency Cells, Relocation Sub-Labels & Player Scatter Fixes", "category": "Draft & Usage Analytics", "changes": ["Made every non-zero cell in the NFL Team Draft Tendency matrix clickable to open a popup listing all drafted players from that NFL team (including year, round, pick number, position, and link to player game logs), and included relocated franchise codes (OAK under LV, STL under LAR, SD under LAC) under column headers.", "Expanded NFL Team Draft Tendency pick collection across supplemental drafts and fallback team/player lookups so drafted players are not omitted.", "Updated Player Usage Scatter dots to color by player position (QB, RB, WR, TE, K, DEF) with position legend pills, updated hover tooltips to display current roster/Free Agent status instead of past manager, and blocked rendering for 2017 and older seasons where player-level tracking data is unavailable."]}, {"version": "V5.116", "title": "Win % Added to Finish vs. Draft Position Matrix", "category": "Draft Analytics", "changes": ["Added Win % (calculated from regular-season W-L-T records with W-L-T sub-labels and row/column Red → Green heatmap scaling) to the Finish vs. Draft Position matrix on both mobile (transposed column) and desktop (row)."]}, {"version": "V5.115", "title": "Finish vs. Draft Position Heatmap Matrix (Transposed on Mobile)", "category": "Draft Analytics", "changes": ["Committed to Option 2 (Metric Heatmap Matrix) as the sole Finish vs. Draft Position visualization and removed the 3-option mode switcher.", "Transposed the matrix automatically on mobile so Draft Slots (#1–#N) run vertically down the Y-axis with Avg Finish, Playoff %, and Podium % columns across the top, while keeping the horizontal Draft Slot header layout on desktop."]}, {"version": "V5.114", "title": "Finish vs. Draft Position (3 Views), Lopsided Trades & 1st-Round Exit Accolade", "category": "Draft, Trades & Accolades", "changes": ["Replaced the Finish vs. Draft Position scatter plot with a 3-option view switcher (defaulting to a single-line chart of Average Finishing Position vs. Draft Slot with a parity line), alongside a row-gradient Metric Heatmap Matrix (Avg Finish, Playoff %, and Podium % scaled Red → Green per row) and an Over/Under Parity Diverging Bar Chart.", "Upgraded computeDraftPositionFinishAnalysis to track Playoff % and Podium % per draft slot across both all-league and single-manager filters.", "Added a new Lopsided Trades card under the Trades tab ranking the largest post-trade cumulative point gaps from the trade week through season end, with Player Swaps Only / Include Pick Trades, Cumulative vs. Starter Points, and Manager filters plus one-click Trade Visualizer access.", "Added the Most 1st-Round Playoff Eliminations accolade (counting Round 1 winners-bracket losses with years) and crimson loss-pill styling on manager profiles and overview cards."]}, {"version": "V5.113", "title": "Mobile Seasonal Progression Boxes, Draft Scatter Fix, Next Move Counts & NFL Tendency Heatmap", "category": "UI & Draft Analytics", "changes": ["Fixed Seasonal Progression player rows on mobile so the acquisition pill sits cleanly underneath the player name without covering it, and enforced identical fixed width and height across every player box on both mobile and desktop.", "Fixed Finish vs. Draft Position Scatter breaking and dumping raw tooltip markup below the chart on mobile by switching to index-based tooltip lookups (showDraftScatterTipByIdx) with no inline double-quoted HTML inside SVG attributes.", "Updated Expected Next Move cells to display both the occurrence count and percentage together (e.g., 3X (75%)) across both the primary round column and every expected next-round position column.", "Added a continuous color gradient heatmap (blue → emerald green → warm gold) and scale legend to the NFL Team Draft Tendency matrix.", "Removed the Draft Pick Breakdown List and its list-only sort selector from the NFL Team Draft Tendency card."]}, {"version": "V5.112", "title": "Global NFL Roster % & Start % on Player Usage Scatter", "category": "Rosters & Bug Fix", "changes": ["Fixed the vertical column banding on Player Points vs. Roster / Start % (where dividing by 3 or 5 league weeks forced every dot into 3 or 5 discrete columns).", "Switched default X-axis Roster % and Start % to pull live platform-wide NFL ownership (percentOwned and percentStarted) from ESPN's public kona_player_info endpoint—averaged across the selected Full Year, Last 3 Weeks, Last 5 Weeks, or specific week window and mapped to both Sleeper and ESPN player IDs.", "Removed artificial horizontal jitter, added optional League Weeks Rostered/Started % choices in the X-axis dropdown, and updated hover tooltips to show both global NFL ownership % and your league's rostered/started weeks."]}, {"version": "V5.111", "title": "100% Live Waivers Tab (Sleeper Trending Adds & Drops)", "category": "Waivers", "changes": ["Removed the hardcoded Week 13 EXPERT_WAIVER_TARGETS list so the Waivers tab is now 100% live.", "Wired refreshWaiverWireIntel to fetch both live 24h Sleeper Trending Adds and Trending Drops (top 50 each) alongside real-time league roster availability for Sleeper and ESPN leagues.", "Replaced the static expert-source filter with a Trend Mode selector (Trending Adds, Trending Drops, Net Trending), added Kicker (K) to the position filter, and wired player names to open the in-app weekly scoring breakdown modal."]}, {"version": "V5.110", "title": "Desktop Dropdown Fix, Merged Draft Scatter, Usage Scatter Spread, Sankey & Player Log Tags", "category": "UI & Analytics", "changes": ["Fixed desktop <select> dropdowns not expanding by removing permanent will-change compositing layers on tab panels, setting overflow-x: visible on the desktop container, and avoiding CSS zoom: 1 at 100% scale.", "Updated Finish vs. Draft Position Scatter to combine overlapping dots at each (Draft Slot, Final Finish) intersection with scaled dot sizes, count labels inside merged dots, color-coding by each draft slot's average finishing position, and a compact gradient legend instead of manager pills.", "Defaulted Player Points vs. Roster / Start % scatter plot to the current season and added deterministic horizontal spread so players at discrete week fractions no longer stack in rigid vertical columns.", "Fixed Seasonal Progression Sankey falsely flagging players as Unlogged by incorporating commissioner transactions plus weekly timeline inference (Week 1 Draft/Keeper, prior-owner Trade, or FA/Waiver).", "Added minimal inline acquisition indicators—(D) Draft, (W) Waiver, (FA) Free Agent, (T) Trade—on the ownership bar inside the individual player weekly scoring log popup."]}, {"version": "V5.109", "title": "Standing Zip + Changelog Workflow", "category": "Workflow & Tooling", "changes": ["Established standing workflow to always include changelog.json inside the project zip archive alongside index.html and keep changelog entries updated with every software release.", "Verified clean syntax, zero duplicate declarations, and bundled changelog.json + index.html in league-ledger-v5.109-full-html.zip."]}, {"version": "V5.108", "title": "Top-Bar Release Notes & Importable Changelog", "category": "UI & Tooling", "changes": ["Made the top-bar version badge clickable to open a new Release Notes & Update History modal so league members can browse updates directly in the app.", "Added search filtering, Newest/Oldest order toggle, and one-click JSON export inside the Release Notes modal.", "Added external changelog.json auto-loading (with built-in offline fallback) so future update notes can be edited outside index.html and imported automatically on GitHub Pages."]}, {"version": "V5.107", "title": "Player Usage Scatter Hover & Click-to-Profile", "category": "Rosters", "changes": ["Upgraded scatter plot tooltips on Player Points vs. Roster / Start % to show player name, position, NFL team, fantasy manager, total points, healthy played-week PPG, roster %, and start % using index-based lookups (preventing apostrophe escaping bugs).", "Added an enlarged invisible hit target around each dot for smoother hovering.", "Wired clicking any scatter plot dot to open that player's full profile modal with their Actual vs. Projected weekly graph and game log."]}, {"version": "V5.106", "title": "Player Scatter Roster % & Start % Denominator Fix", "category": "Bug Fix", "changes": ["Fixed a multi-season denominator bug in Player Points vs. Roster / Start % where total league weeks were pooled across seasons (previously capping 100%-rostered players near 25%).", "Switched Roster % and Start % calculations to per-manager completed weeks (mgrTotalWeeks) for the selected season and week window."]}, {"version": "V5.105", "title": "Player Usage Scatter Time Windows & Sortable Table", "category": "Rosters", "changes": ["Added Season Year (All-Time or specific year) and Week Scope (Full Year, Last 3 Weeks, Last 5 Weeks, or any specific completed week) dropdowns to the top of the Player Points vs. Roster / Start % card.", "Added a sortable breakdown table directly beneath the scatter plot for sorting plotted players by Player, Manager, active Y-axis metric, active X-axis metric, or Played / Starts."]}, {"version": "V5.104", "title": "Player Points vs. Roster / Start % Scatter Plot", "category": "Rosters", "changes": ["Added the Player Points vs. Roster / Start % scatter plot card under the Rosters tab right after Position Pt Avg.", "Added selectable Y-axis metrics (Total Points Scored or Healthy Played-Week PPG excluding bye/inactive weeks) and selectable X-axis metrics (Roster % or Start %).", "Included Position and Manager filters plus clickable manager legend pills."]}, {"version": "V5.103", "title": "Finish vs. Draft Position Scatter Plot", "category": "Draft", "changes": ["Added the Finish vs. Draft Position Scatter plot card under the Draft tab right after Avg Finish vs Draft Pos.", "Plotted every team and season by Draft Slot (X) vs. Final Finishing Position (Y) with a diagonal parity line, radial jitter for overlapping points, Manager and Year filters, clickable legend pills, and hover/tap tooltips."]}, {"version": "V5.102", "title": "NFL Team Draft Tendency Matrix & Breakdown", "category": "Draft", "changes": ["Added the NFL Team Draft Tendency card under the Draft tab showing a Manager vs. NFL Team draft matrix with clickable column sorting and a Tot column.", "Added a sortable Draft Pick Breakdown list and dropdown filters for Position, NFL Team, Manager, Single Round, and Rounds 1–5."]}, {"version": "V5.101", "title": "Side-by-Side Player Comparison in Player Modal", "category": "Players", "changes": ["Added a player comparison search bar and active player chips inside the Player Weekly Breakdown modal.", "Enabled comparing two players side by side with dual weekly scoring series on the chart and paired game logs on desktop."]}, {"version": "V5.100", "title": "Built-In Default ESPN CORS Relay", "category": "ESPN Integration", "changes": ["Hardcoded the default Cloudflare Workers CORS relay URL into ESPN auth settings and pre-filled the relay input.", "Added automatic CORS relay fallback for browser ESPN fetches when direct requests are blocked."]}, {"version": "V5.99", "title": "Seasonal Progression Sankey & Rosters Renaming", "category": "Rosters", "changes": ["Added the Seasonal Progression card under the Rosters tab featuring an interactive Sankey acquisition-flow diagram (Draft, Waiver, Free Agent, Trade) and slot-by-slot final/current roster view.", "Renamed the Positions card to Position Pt Avg and added single-week Sleeper/ESPN projection fetch helpers."]}, {"version": "V5.98", "title": "Desktop Sub-Menu Polish, Effective Starters & Avg Finish Rank", "category": "UI & Analytics", "changes": ["Tightened the Desktop secondary sub-menu rail spacing with two-line text clamping and expanded inline Draft Board vertical scrolling.", "Added resolveEffectiveStartersForEntry fallback logic for lineup slot resolution and computed league-wide Avg Finish rankings for manager career views."]}, {"version": "V5.97", "title": "Projection Deviation Analytics & Gamble Log", "category": "Rosters", "changes": ["Added the Projection Deviation card under the Rosters tab tracking how often managers deviated from their projected optimal lineup, Beat/Lost gamble win %, PPG impact, range, and matchup flips (Decision Won / Would've Won).", "Added the Projection Deviation Log popup modal with Manager, Event Type, and Season filters.", "Removed the redundant topbar Home button."]}, {"version": "V5.96", "title": "Live In-Progress Week Handling & ESPN D/ST Resolution", "category": "Live Data & Bug Fix", "changes": ["Added isWeekComplete and isWeekInProgress helpers so incomplete live NFL weeks do not skew completed-week averages or standings.", "Added ensureMatchupLiveDataLoaded for live in-progress matchup box scores.", "Added resolveEspnDefTeamAbbr to cleanly resolve negative ESPN D/ST player IDs to NFL team abbreviations and names."]}, {"version": "V5.95", "title": "Weekly Extremes Percentages & Pre-2018 Box Score Guards", "category": "Analytics & Bug Fix", "changes": ["Added total-weeks tracking and hover tooltips showing 1st/last-place weekly finish percentages in 1st & Last Place Scoring Finishes.", "Added hasPlayers guards in Matchup Box Score modals so pre-2018 historical seasons without player-level box scores display clean dashes instead of 0.0 Max PF / Bench / Efficiency and hide empty Moving Graph buttons."]}, {"version": "V5.94", "title": "Rivalry Matrix Fixed Grid & Manager Overview Header", "category": "UI & Layout", "changes": ["Converted the Desktop Rivalry Matrix table to a fixed-layout uniform grid with consistent cell heights, centered headers, and ellipsis truncation for clean alignment.", "Centered the Manager Overview and Accolades header and selector layout on Desktop."]}, {"version": "V5.93", "title": "Draft Tab Streamlining & Concise Sub-Menu Titles", "category": "Draft & UI", "changes": ["Shortened Draft tab card titles for cleaner Desktop sub-menu navigation (Draftboard, Draft Retention, Avg Finish vs Draft Pos, Draft Breakdown by Manager, Best Sleepers, Typ Mngr Draft Strategy, Avg First Picks).", "Removed the redundant Draft Position vs. Finish Heatmap card to streamline the Draft tab."]}, {"version": "V5.92", "title": "Baseline Archived Build in Current Workspace", "category": "Archive Baseline", "changes": ["Earliest archived build retained in this workspace container (includes Desktop Command-Center sidebar + secondary sub-menu rail, inline Desktop Draft Board, Rivalry Matrix, Add/Drop Overview, Manager Overview, and Moving Matchup Graph).", "Note: V5.88–V5.91 archive files were rotated out of the container before this export; you can append those earlier notes directly in changelog.json."]}];
+    const DEFAULT_CHANGELOG_ENTRIES = [{"version": "V5.134", "title": "Refreshed 20 Color Palettes (Half New Light), 20 Sleek Fonts & Thinner Trade Visualizer", "category": "UI, Themes & Trades", "changes": ["Kept your 4 favorite palettes (Slate Blue, OLED Carbon, Glacier Silver, Muted Stone Light) and replaced the other 16 with 8 new dark themes and 8 new light themes inside League & Display Settings.", "Added a 20-font sleek typeface selector (System UI, Inter, Plus Jakarta Sans, DM Sans, Space Grotesk, Outfit, Manrope, Sora, Figtree, Urbanist, Work Sans, IBM Plex Sans, Barlow, Archivo, Rubik, Poppins, Montserrat, Fira Sans, Exo 2, and JetBrains Mono) inside League & Display Settings with localStorage persistence.", "Made the Trade Visualizer thinner and sleeker (compact 136px chart height and tighter panel spacing), displayed every single week (W1–W17) along the bottom X-axis, and added subtle dashed gridlines for major Y-axis and X-axis tick marks."]}, {"version": "V5.133", "title": "Always-Visible Secondary Menu, Full-Tab Menu Highlights & 20 Color Palettes", "category": "UI & Themes", "changes": ["Fixed secondary sub-menu tabs not displaying on initial page load by syncing the Desktop secondary rail immediately in applyLeagueModeUI(), renderAll(), and switchTab() (even when the default tab is already active) and keeping the rail visible across every tab without disappearing.", "Redesigned both primary and secondary navigation menus so the active highlight box fills the entire selected tab edge-to-edge, and styled inactive primary and secondary tab text as non-bold (regular weight) with bold text reserved strictly for the active tab.", "Added 20 selectable color palettes (18 dark themes + 2 muted light themes) directly inside the League & Display Settings pop-up with live color swatch previews and persistent localStorage saving."]}, {"version": "V5.132", "title": "Deduplicate Player Usage Scatter & Combined Accolades Overview (Medals Left + The Good & The Bad Right)", "category": "Rosters & Accolades", "changes": ["Fixed duplicate players appearing on the Player Usage Scatter plot by normalizing Sleeper and ESPN player IDs to a single canonical player key (via espn_id, defense team code, and name+position) and merging multi-manager stints into one unique entry per player when All Managers is selected.", "Combined League Overview & All-Time Accolades and Podium & Medal Count into a single 'Overview' page under the Accolades tab with Medal Counts running down the left and Accolades organized on the right.", "Added The Good accolades (All-Time Champ with exact Silvers → Bronzes → All-Time Wins → Points tie-breaker, Most Podiums, Highest Avg Score, Most Wins, Most Efficient, Best Draft Manager by yearly Draft-Only PF, and Luckiest Manager) and The Bad accolades (Lowest Win %, Most Playoffs Missed, Lowest Average Score, Least Efficient Manager, Worst Drafter, and Unluckiest Manager)."]}, {"version": "V5.131", "title": "Restore Missing Tab Functions, Full-Season Inline Waiver Analyzer, Week Filter & Global Password Lock", "category": "Bug Fix, Waivers & Security", "changes": ["Restored all 46 functions accidentally truncated in V5.130, fixing Rosters cards below Player Usage Scatter, Trades > Overview clicks, Trades > Manager Specific (All Managers + All Partners & Visualize), Add/Drop > Commissioner Transactions Moves pop-up, Draft tab, and Injuries tab.", "Updated switchTab() and renderTabByName() to render the Desktop secondary sub-menu rail before tab content with per-card error isolation so clicking Rosters always shows the secondary menu on the very first click.", "Added a Week filter dropdown (All Weeks / Week 1–18) and Week High→Low / Low→High sort options to Add/Drop > Overview.", "Upgraded the Waiver Move Analyzer to load full-season weekly NFL points (including Free Agent weeks via external player logs), denote Started / Benched / FA / Other Team status for every week, fix chart hover tooltips, and expand inline right inside the clicked waiver card in both Add/Drop > Overview and the Processed Waivers pop-up.", "Added a password gate (1235) to the Global tab so nothing in Global loads or queries Supabase until unlocked."]}, {"version": "V5.130", "title": "Inline Waiver Move Analyzer Inside Waivers Pop-Up", "category": "Waivers & UI", "changes": ["Updated the Processed Waivers, Adds & Drops pop-up so clicking Analyze opens the Waiver Move Analyzer inline in the same pop-up right below the selected waiver card, complete with an Avg Weekly / Combined Total switcher and collapse toggle."]}, {"version": "V5.129", "title": "Fix Mobile Draft Tab Render Freeze (Best Draft Picks & Lower Cards)", "category": "Bug Fix & Mobile Performance", "changes": ["Fixed an infinite Promise microtask re-render loop in renderNflTeamDraftTendency() and ensureEspnDraftTeamsForSeasons() that starved the mobile browser paint/event loop and stalled Best Draft Picks and all cards below it on the Draft tab.", "Added attempted-key tracking (espnDraftTeamAttemptedKeys) and Sleeper league completion marking so unresolved historical NFL team lookups never re-trigger endlessly, and ensured renderNflTeamDraftTendency() only re-renders when new teams are actually hydrated.", "Skipped hidden inline Desktop Draftboard rendering while in Mobile layout to eliminate unnecessary main-thread work on phones.", "Isolated every Draft tab card inside renderDraftAnalysis() with per-section error guards and added flex-wrap on .inj-detail-top cards for cleaner narrow-screen wrapping."]}, {"version": "V5.128", "title": "Compact Draft/Negotiator Accolades & Hover Explanations for All Accolades", "category": "Accolades & UI", "changes": ["Formatted Best Draft, Negotiator of the Year, and Zero Bargaining Skills accolades to display cleanly as count + years in parentheses (e.g., 3x Best Draft (2023, 2019, 2015)).", "Added instant hover tooltips (plus native title fallbacks) on every accolade in both the Desktop Manager Overview and Team Profile modal explaining what each accolade represents along with per-season point/net-move breakdowns."]}, {"version": "V5.127", "title": "Global Trades Local JSON & Search/Filters, Draft-Year NFL Teams, Waiver Move Analyzer & Draft/Negotiator Accolades", "category": "Global Database, Draft, Waivers & Accolades", "changes": ["Added Local Trades JSON file loading (supporting sleeper_live_trades.json) and a one-click Supabase DB ↔ Local JSON toggle button inside Global → Trades.", "Added a full Global Trades search & filter suite: player autocomplete search, Asset Type (All, Players Only, Includes Draft Picks, Draft Picks Only), Number of Players (1–5+), Format (Redraft, Keeper, Dynasty), Week (1–18), and Year — all clickable into the Trade Analyzer.", "Fixed NFL Team Draft Tendency to resolve each player's actual NFL team from the draft year (e.g., Kenneth Walker as SEA in 2025 instead of current team KC) using Sleeper draft metadata snapshots and season-specific Week 1 ESPN kona_player_info lookups.", "Made every waiver or free-agent move with both an added and dropped player clickable in Add/Drop → Overview and the Waivers, Adds & Drops popup to open an interactive Waiver Move Analyzer comparing pre-move vs. post-move weekly points and net gain/loss.", "Added three new yearly manager accolades: Best Draft (highest yearly Draft-Only PF), Negotiator of the Year (highest yearly Net Move), and Zero Bargaining Skills (worst yearly Net Move)."]}, {"version": "V5.126", "title": "Supabase-First League Finishes, Sleeper API Rate-Limit Cap & Python Uploader Upgrades", "category": "Global Database & Performance", "changes": ["Upgraded Global finish hydration in index.html to query league_type, is_best_ball, max_keepers, total_keepers, and finishes directly from Supabase first (0 Sleeper API calls for migrated leagues).", "Added a sliding-window Sleeper API rate limiter (<720 requests/min), 250ms inter-batch pacing, and automatic HTTP 429 Retry-After backoff for any leagues falling back to live Sleeper hydration.", "Updated both sleeper_trade_monitor_gui-v2.py and reset_and_upload_season_drafts.py to compute and upsert league_type, is_best_ball, max_keepers, total_keepers, finishes (jsonb), and draft_picks.is_keeper into Supabase, alongside supabase_schema_migration.sql."]}, {"version": "V5.125", "title": "Global League Type (Redraft / Keeper / Dynasty) & Max Keepers Filters", "category": "Global Database", "changes": ["Updated Global Sleeper hydration (fetchSleeperLeagueFinishes) to pull league settings.type (0=Redraft, 1=Keeper, 2=Dynasty) and per-roster keeper counts in parallel, caching them in league_ledger_global_finishes_v2.", "Added a League Type filter (All Types, Redraft Only, Keeper Only, Dynasty Only, No Dynasty) to the shared Global Draft filter bar.", "Added a Keeper Limit filter (Any Keepers, No Keepers (0), Max 1, Max 2, Max 3, Max 4, or Custom Max Keepers) that filters both Draft Pos vs. Avg Finish and Rd 1 + Rd 2 Combo Finish."]}, {"version": "V5.124", "title": "Global Paginated League Sampling, Custom League Count, Slot Stackup & Possible-Only Combo Picker", "category": "Global Database", "changes": ["Upgraded Global → Draft Pos vs. Avg Finish to paginate through Supabase draft_picks until it reaches the full requested number of completed Sleeper leagues (instead of stopping at 2,000 rows).", "Added a 'Custom #...' option with a manual numeric input to the # of Leagues selector, and shared the Season, League Size, and # of Leagues filter bar across both Draft Pos vs. Avg Finish and Rd 1 + Rd 2 Combo Finish.", "Made every Draft Slot (#1–#N) on both the Draft Pos vs. Avg Finish graph and summary table clickable to open a Slot Pick Stackup panel below (e.g., 27x - Player A, 22x - Player B).", "Replaced the static Top 40 ADP picker in Rd 1 + Rd 2 Combo Finish with a dynamic Filtered Database Player Picker that lists all Rd 1 players in the current filtered database, then narrows to only the Rd 2 players actually paired with your selected Rd 1 player."]}, {"version": "V5.123", "title": "Fix Global Draft Pos Graph Query & Top 40 ADP Timeout (HTTP 500)", "category": "Global Database & Bug Fix", "changes": ["Fixed 'No Round 1 draft picks found for the selected leagues in Supabase' in Global → Draft Pos vs. Avg Finish by querying draft_picks directly for round=1 (instead of sampling uncrawled league IDs from the leagues table first).", "Fixed Top 40 ADP HTTP 500 timeout by removing the full-table ORDER BY sort and querying pick_no <= 48 (limit 1000) so PostgreSQL returns fast, balanced Top-48 draft slices across leagues.", "Added automatic no-order fallback retry on HTTP 500 in Global Draft Pick Search to prevent statement timeouts on broad queries."]}, {"version": "V5.122", "title": "Fix Startup Freeze & Strict Lazy-Loading for Global Database", "category": "Bug Fix", "changes": ["Fixed a JavaScript syntax error in the Global Top 40 ADP picker that prevented the app from initializing past the 'Initializing league sync...' banner by switching to safe index-based selection (pickGlobalAdpPlayerByIdx).", "Confirmed and enforced strict lazy-loading for all Global Supabase queries and caches so nothing in the Global database runs until you open the Global tab."]}, {"version": "V5.121", "title": "Global Top 40 ADP Picker, Full Season Span Fix & Clickable Global Trade Analyzer", "category": "Global Database", "changes": ["Added a clickable Top 40 Players by ADP quick-picker inside Global → Draft → Rd 1 + Rd 2 Combo Finish so tapping any player automatically populates the R1 or R2 input slot.", "Updated the Global live DB stats header to query both leagues and draft_picks with null-safe ordering (nullslast) so the full season span is always reported accurately.", "Made every trade in Global → Trades → Recent Global Trades clickable to hydrate Sleeper league rosters/matchups and open the full Trade Visualizer / Analyzer modal."]}, {"version": "V5.120", "title": "Global Draft Position vs. Finish Graph, Rd 1 + Rd 2 Combo Explorer & Live DB Stats", "category": "Global Database", "changes": ["Built in your read-only Supabase publishable key as the default for the Global tab (with an optional override via 🔑 DB Key) and added a live database stats header showing exact row counts for leagues, draft_picks, trades, and available seasons.", "Added an interactive Draft Position vs. Average Finish line graph under Global → Draft with Season, League Size, and Sample Size controls, inverted finish Y-axis (#1 at top), parity & league midpoint reference lines, hover tooltips, and a summary table powered by Supabase Round 1 picks + cached Sleeper final standings hydration.", "Added a Round 1 + Round 2 Draft Combo Finish Explorer under Global → Draft so you can pick Player A (Rd 1) and Player B (Rd 2, optional) to see average finishing position, title/podium/playoff rates, finish distribution cards, and every matching team across global Sleeper leagues."]}, {"version": "V5.119", "title": "Global Menu (Draft & Trades Database Submenus)", "category": "Global Database", "changes": ["Added a new top-level Global menu tab with Draft and Trades submenus (integrated with the desktop sub-menu rail and mobile navigation).", "Connected the Global Draft submenu directly to your Supabase PostgreSQL database (tatldntxseqyozogrggi.supabase.co) via PostgREST with local publishable/anon key storage, player name/ID search, Season, Position, Round, and Row Limit filters, plus ADP/range summary badges and clickable player results.", "Added the Global Trades submenu wired to your Supabase trades table with a quick connection check and recent trades loader."]}, {"version": "V5.118", "title": "Historical ESPN NFL Team Resolution for Draft Tendency", "category": "Draft Analytics & Bug Fix", "changes": ["Fixed historical ESPN draft picks showing up as UNK in the NFL Team Draft Tendency matrix by adding multi-stage team resolution: name/position and D/ST nickname matching against Sleeper's directory, bulk per-season ESPN kona_player_info lookups (2018+), and ESPN public athlete API lookups for older/retired players (2011–2017), cached locally in localStorage.", "Saved nfl_team directly on newly fetched ESPN draft_picks so future syncs resolve immediately."]}, {"version": "V5.117", "title": "Clickable NFL Draft Tendency Cells, Relocation Sub-Labels & Player Scatter Fixes", "category": "Draft & Usage Analytics", "changes": ["Made every non-zero cell in the NFL Team Draft Tendency matrix clickable to open a popup listing all drafted players from that NFL team (including year, round, pick number, position, and link to player game logs), and included relocated franchise codes (OAK under LV, STL under LAR, SD under LAC) under column headers.", "Expanded NFL Team Draft Tendency pick collection across supplemental drafts and fallback team/player lookups so drafted players are not omitted.", "Updated Player Usage Scatter dots to color by player position (QB, RB, WR, TE, K, DEF) with position legend pills, updated hover tooltips to display current roster/Free Agent status instead of past manager, and blocked rendering for 2017 and older seasons where player-level tracking data is unavailable."]}, {"version": "V5.116", "title": "Win % Added to Finish vs. Draft Position Matrix", "category": "Draft Analytics", "changes": ["Added Win % (calculated from regular-season W-L-T records with W-L-T sub-labels and row/column Red → Green heatmap scaling) to the Finish vs. Draft Position matrix on both mobile (transposed column) and desktop (row)."]}, {"version": "V5.115", "title": "Finish vs. Draft Position Heatmap Matrix (Transposed on Mobile)", "category": "Draft Analytics", "changes": ["Committed to Option 2 (Metric Heatmap Matrix) as the sole Finish vs. Draft Position visualization and removed the 3-option mode switcher.", "Transposed the matrix automatically on mobile so Draft Slots (#1–#N) run vertically down the Y-axis with Avg Finish, Playoff %, and Podium % columns across the top, while keeping the horizontal Draft Slot header layout on desktop."]}, {"version": "V5.114", "title": "Finish vs. Draft Position (3 Views), Lopsided Trades & 1st-Round Exit Accolade", "category": "Draft, Trades & Accolades", "changes": ["Replaced the Finish vs. Draft Position scatter plot with a 3-option view switcher (defaulting to a single-line chart of Average Finishing Position vs. Draft Slot with a parity line), alongside a row-gradient Metric Heatmap Matrix (Avg Finish, Playoff %, and Podium % scaled Red → Green per row) and an Over/Under Parity Diverging Bar Chart.", "Upgraded computeDraftPositionFinishAnalysis to track Playoff % and Podium % per draft slot across both all-league and single-manager filters.", "Added a new Lopsided Trades card under the Trades tab ranking the largest post-trade cumulative point gaps from the trade week through season end, with Player Swaps Only / Include Pick Trades, Cumulative vs. Starter Points, and Manager filters plus one-click Trade Visualizer access.", "Added the Most 1st-Round Playoff Eliminations accolade (counting Round 1 winners-bracket losses with years) and crimson loss-pill styling on manager profiles and overview cards."]}, {"version": "V5.113", "title": "Mobile Seasonal Progression Boxes, Draft Scatter Fix, Next Move Counts & NFL Tendency Heatmap", "category": "UI & Draft Analytics", "changes": ["Fixed Seasonal Progression player rows on mobile so the acquisition pill sits cleanly underneath the player name without covering it, and enforced identical fixed width and height across every player box on both mobile and desktop.", "Fixed Finish vs. Draft Position Scatter breaking and dumping raw tooltip markup below the chart on mobile by switching to index-based tooltip lookups (showDraftScatterTipByIdx) with no inline double-quoted HTML inside SVG attributes.", "Updated Expected Next Move cells to display both the occurrence count and percentage together (e.g., 3X (75%)) across both the primary round column and every expected next-round position column.", "Added a continuous color gradient heatmap (blue → emerald green → warm gold) and scale legend to the NFL Team Draft Tendency matrix.", "Removed the Draft Pick Breakdown List and its list-only sort selector from the NFL Team Draft Tendency card."]}, {"version": "V5.112", "title": "Global NFL Roster % & Start % on Player Usage Scatter", "category": "Rosters & Bug Fix", "changes": ["Fixed the vertical column banding on Player Points vs. Roster / Start % (where dividing by 3 or 5 league weeks forced every dot into 3 or 5 discrete columns).", "Switched default X-axis Roster % and Start % to pull live platform-wide NFL ownership (percentOwned and percentStarted) from ESPN's public kona_player_info endpoint—averaged across the selected Full Year, Last 3 Weeks, Last 5 Weeks, or specific week window and mapped to both Sleeper and ESPN player IDs.", "Removed artificial horizontal jitter, added optional League Weeks Rostered/Started % choices in the X-axis dropdown, and updated hover tooltips to show both global NFL ownership % and your league's rostered/started weeks."]}, {"version": "V5.111", "title": "100% Live Waivers Tab (Sleeper Trending Adds & Drops)", "category": "Waivers", "changes": ["Removed the hardcoded Week 13 EXPERT_WAIVER_TARGETS list so the Waivers tab is now 100% live.", "Wired refreshWaiverWireIntel to fetch both live 24h Sleeper Trending Adds and Trending Drops (top 50 each) alongside real-time league roster availability for Sleeper and ESPN leagues.", "Replaced the static expert-source filter with a Trend Mode selector (Trending Adds, Trending Drops, Net Trending), added Kicker (K) to the position filter, and wired player names to open the in-app weekly scoring breakdown modal."]}, {"version": "V5.110", "title": "Desktop Dropdown Fix, Merged Draft Scatter, Usage Scatter Spread, Sankey & Player Log Tags", "category": "UI & Analytics", "changes": ["Fixed desktop <select> dropdowns not expanding by removing permanent will-change compositing layers on tab panels, setting overflow-x: visible on the desktop container, and avoiding CSS zoom: 1 at 100% scale.", "Updated Finish vs. Draft Position Scatter to combine overlapping dots at each (Draft Slot, Final Finish) intersection with scaled dot sizes, count labels inside merged dots, color-coding by each draft slot's average finishing position, and a compact gradient legend instead of manager pills.", "Defaulted Player Points vs. Roster / Start % scatter plot to the current season and added deterministic horizontal spread so players at discrete week fractions no longer stack in rigid vertical columns.", "Fixed Seasonal Progression Sankey falsely flagging players as Unlogged by incorporating commissioner transactions plus weekly timeline inference (Week 1 Draft/Keeper, prior-owner Trade, or FA/Waiver).", "Added minimal inline acquisition indicators—(D) Draft, (W) Waiver, (FA) Free Agent, (T) Trade—on the ownership bar inside the individual player weekly scoring log popup."]}, {"version": "V5.109", "title": "Standing Zip + Changelog Workflow", "category": "Workflow & Tooling", "changes": ["Established standing workflow to always include changelog.json inside the project zip archive alongside index.html and keep changelog entries updated with every software release.", "Verified clean syntax, zero duplicate declarations, and bundled changelog.json + index.html in league-ledger-v5.109-full-html.zip."]}, {"version": "V5.108", "title": "Top-Bar Release Notes & Importable Changelog", "category": "UI & Tooling", "changes": ["Made the top-bar version badge clickable to open a new Release Notes & Update History modal so league members can browse updates directly in the app.", "Added search filtering, Newest/Oldest order toggle, and one-click JSON export inside the Release Notes modal.", "Added external changelog.json auto-loading (with built-in offline fallback) so future update notes can be edited outside index.html and imported automatically on GitHub Pages."]}, {"version": "V5.107", "title": "Player Usage Scatter Hover & Click-to-Profile", "category": "Rosters", "changes": ["Upgraded scatter plot tooltips on Player Points vs. Roster / Start % to show player name, position, NFL team, fantasy manager, total points, healthy played-week PPG, roster %, and start % using index-based lookups (preventing apostrophe escaping bugs).", "Added an enlarged invisible hit target around each dot for smoother hovering.", "Wired clicking any scatter plot dot to open that player's full profile modal with their Actual vs. Projected weekly graph and game log."]}, {"version": "V5.106", "title": "Player Scatter Roster % & Start % Denominator Fix", "category": "Bug Fix", "changes": ["Fixed a multi-season denominator bug in Player Points vs. Roster / Start % where total league weeks were pooled across seasons (previously capping 100%-rostered players near 25%).", "Switched Roster % and Start % calculations to per-manager completed weeks (mgrTotalWeeks) for the selected season and week window."]}, {"version": "V5.105", "title": "Player Usage Scatter Time Windows & Sortable Table", "category": "Rosters", "changes": ["Added Season Year (All-Time or specific year) and Week Scope (Full Year, Last 3 Weeks, Last 5 Weeks, or any specific completed week) dropdowns to the top of the Player Points vs. Roster / Start % card.", "Added a sortable breakdown table directly beneath the scatter plot for sorting plotted players by Player, Manager, active Y-axis metric, active X-axis metric, or Played / Starts."]}, {"version": "V5.104", "title": "Player Points vs. Roster / Start % Scatter Plot", "category": "Rosters", "changes": ["Added the Player Points vs. Roster / Start % scatter plot card under the Rosters tab right after Position Pt Avg.", "Added selectable Y-axis metrics (Total Points Scored or Healthy Played-Week PPG excluding bye/inactive weeks) and selectable X-axis metrics (Roster % or Start %).", "Included Position and Manager filters plus clickable manager legend pills."]}, {"version": "V5.103", "title": "Finish vs. Draft Position Scatter Plot", "category": "Draft", "changes": ["Added the Finish vs. Draft Position Scatter plot card under the Draft tab right after Avg Finish vs Draft Pos.", "Plotted every team and season by Draft Slot (X) vs. Final Finishing Position (Y) with a diagonal parity line, radial jitter for overlapping points, Manager and Year filters, clickable legend pills, and hover/tap tooltips."]}, {"version": "V5.102", "title": "NFL Team Draft Tendency Matrix & Breakdown", "category": "Draft", "changes": ["Added the NFL Team Draft Tendency card under the Draft tab showing a Manager vs. NFL Team draft matrix with clickable column sorting and a Tot column.", "Added a sortable Draft Pick Breakdown list and dropdown filters for Position, NFL Team, Manager, Single Round, and Rounds 1–5."]}, {"version": "V5.101", "title": "Side-by-Side Player Comparison in Player Modal", "category": "Players", "changes": ["Added a player comparison search bar and active player chips inside the Player Weekly Breakdown modal.", "Enabled comparing two players side by side with dual weekly scoring series on the chart and paired game logs on desktop."]}, {"version": "V5.100", "title": "Built-In Default ESPN CORS Relay", "category": "ESPN Integration", "changes": ["Hardcoded the default Cloudflare Workers CORS relay URL into ESPN auth settings and pre-filled the relay input.", "Added automatic CORS relay fallback for browser ESPN fetches when direct requests are blocked."]}, {"version": "V5.99", "title": "Seasonal Progression Sankey & Rosters Renaming", "category": "Rosters", "changes": ["Added the Seasonal Progression card under the Rosters tab featuring an interactive Sankey acquisition-flow diagram (Draft, Waiver, Free Agent, Trade) and slot-by-slot final/current roster view.", "Renamed the Positions card to Position Pt Avg and added single-week Sleeper/ESPN projection fetch helpers."]}, {"version": "V5.98", "title": "Desktop Sub-Menu Polish, Effective Starters & Avg Finish Rank", "category": "UI & Analytics", "changes": ["Tightened the Desktop secondary sub-menu rail spacing with two-line text clamping and expanded inline Draft Board vertical scrolling.", "Added resolveEffectiveStartersForEntry fallback logic for lineup slot resolution and computed league-wide Avg Finish rankings for manager career views."]}, {"version": "V5.97", "title": "Projection Deviation Analytics & Gamble Log", "category": "Rosters", "changes": ["Added the Projection Deviation card under the Rosters tab tracking how often managers deviated from their projected optimal lineup, Beat/Lost gamble win %, PPG impact, range, and matchup flips (Decision Won / Would've Won).", "Added the Projection Deviation Log popup modal with Manager, Event Type, and Season filters.", "Removed the redundant topbar Home button."]}, {"version": "V5.96", "title": "Live In-Progress Week Handling & ESPN D/ST Resolution", "category": "Live Data & Bug Fix", "changes": ["Added isWeekComplete and isWeekInProgress helpers so incomplete live NFL weeks do not skew completed-week averages or standings.", "Added ensureMatchupLiveDataLoaded for live in-progress matchup box scores.", "Added resolveEspnDefTeamAbbr to cleanly resolve negative ESPN D/ST player IDs to NFL team abbreviations and names."]}, {"version": "V5.95", "title": "Weekly Extremes Percentages & Pre-2018 Box Score Guards", "category": "Analytics & Bug Fix", "changes": ["Added total-weeks tracking and hover tooltips showing 1st/last-place weekly finish percentages in 1st & Last Place Scoring Finishes.", "Added hasPlayers guards in Matchup Box Score modals so pre-2018 historical seasons without player-level box scores display clean dashes instead of 0.0 Max PF / Bench / Efficiency and hide empty Moving Graph buttons."]}, {"version": "V5.94", "title": "Rivalry Matrix Fixed Grid & Manager Overview Header", "category": "UI & Layout", "changes": ["Converted the Desktop Rivalry Matrix table to a fixed-layout uniform grid with consistent cell heights, centered headers, and ellipsis truncation for clean alignment.", "Centered the Manager Overview and Accolades header and selector layout on Desktop."]}, {"version": "V5.93", "title": "Draft Tab Streamlining & Concise Sub-Menu Titles", "category": "Draft & UI", "changes": ["Shortened Draft tab card titles for cleaner Desktop sub-menu navigation (Draftboard, Draft Retention, Avg Finish vs Draft Pos, Draft Breakdown by Manager, Best Sleepers, Typ Mngr Draft Strategy, Avg First Picks).", "Removed the redundant Draft Position vs. Finish Heatmap card to streamline the Draft tab."]}, {"version": "V5.92", "title": "Baseline Archived Build in Current Workspace", "category": "Archive Baseline", "changes": ["Earliest archived build retained in this workspace container (includes Desktop Command-Center sidebar + secondary sub-menu rail, inline Desktop Draft Board, Rivalry Matrix, Add/Drop Overview, Manager Overview, and Moving Matchup Graph).", "Note: V5.88–V5.91 archive files were rotated out of the container before this export; you can append those earlier notes directly in changelog.json."]}];
     let loadedChangelogEntries = DEFAULT_CHANGELOG_ENTRIES;
     let changelogExternalChecked = false;
 

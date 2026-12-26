@@ -1,5 +1,15 @@
 [
   {
+    "version": "V5.134",
+    "title": "Refreshed 20 Color Palettes (Half New Light), 20 Sleek Fonts & Thinner Trade Visualizer",
+    "category": "UI, Themes & Trades",
+    "changes": [
+      "Kept your 4 favorite palettes (Slate Blue, OLED Carbon, Glacier Silver, Muted Stone Light) and replaced the other 16 with 8 new dark themes and 8 new light themes inside League & Display Settings.",
+      "Added a 20-font sleek typeface selector (System UI, Inter, Plus Jakarta Sans, DM Sans, Space Grotesk, Outfit, Manrope, Sora, Figtree, Urbanist, Work Sans, IBM Plex Sans, Barlow, Archivo, Rubik, Poppins, Montserrat, Fira Sans, Exo 2, and JetBrains Mono) inside League & Display Settings with localStorage persistence.",
+      "Made the Trade Visualizer thinner and sleeker (compact 136px chart height and tighter panel spacing), displayed every single week (W1–W17) along the bottom X-axis, and added subtle dashed gridlines for major Y-axis and X-axis tick marks."
+    ]
+  },
+  {
     "version": "V5.133",
     "title": "Always-Visible Secondary Menu, Full-Tab Menu Highlights & 20 Color Palettes",
     "category": "UI & Themes",
