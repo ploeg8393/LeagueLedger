@@ -1,5 +1,15 @@
 [
   {
+    "version": "V5.133",
+    "title": "Always-Visible Secondary Menu, Full-Tab Menu Highlights & 20 Color Palettes",
+    "category": "UI & Themes",
+    "changes": [
+      "Fixed secondary sub-menu tabs not displaying on initial page load by syncing the Desktop secondary rail immediately in applyLeagueModeUI(), renderAll(), and switchTab() (even when the default tab is already active) and keeping the rail visible across every tab without disappearing.",
+      "Redesigned both primary and secondary navigation menus so the active highlight box fills the entire selected tab edge-to-edge, and styled inactive primary and secondary tab text as non-bold (regular weight) with bold text reserved strictly for the active tab.",
+      "Added 20 selectable color palettes (18 dark themes + 2 muted light themes) directly inside the League & Display Settings pop-up with live color swatch previews and persistent localStorage saving."
+    ]
+  },
+  {
     "version": "V5.132",
     "title": "Deduplicate Player Usage Scatter & Combined Accolades Overview (Medals Left + The Good & The Bad Right)",
     "category": "Rosters & Accolades",
