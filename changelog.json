@@ -1,5 +1,15 @@
 [
   {
+    "version": "V5.135",
+    "title": "Curated 7 Color Palettes, Fix Font Family Switching & Thinner Trade Visualizer Lines",
+    "category": "UI, Themes & Trades",
+    "changes": [
+      "Streamlined the Color Palette picker to your 7 kept themes: Slate Blue, OLED Carbon, Glacier Silver, Muted Stone (Light), Titanium Slate, Crisp Paper (Light), and Nordic Snow (Light).",
+      "Fixed the Font Family selector not updating page typography by resolving a self-referential CSS variable on :root and binding body font-family directly to --app-font-family.",
+      "Reduced the Trade Visualizer line graph stroke weight from 2.8px to 1.5px (with sleeker 1.1px dashed average/bridge lines and 3.1px data points) for a cleaner, sharper chart."
+    ]
+  },
+  {
     "version": "V5.134",
     "title": "Refreshed 20 Color Palettes (Half New Light), 20 Sleek Fonts & Thinner Trade Visualizer",
     "category": "UI, Themes & Trades",
