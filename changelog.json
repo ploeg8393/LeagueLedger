@@ -1,5 +1,15 @@
 [
   {
+    "version": "V5.136",
+    "title": "New Locked 'Draft Start' Cross-League Manager Draft Scout Tab",
+    "category": "Draft Scouting",
+    "changes": [
+      "Added a new password-protected primary tab called 'Draft Start' (passcode 1235, zero data loaded until unlocked) without modifying the existing Draft tab.",
+      "Added a League Member selector with Season, Format (Redraft / Keeper / Dynasty), and Other Leagues Only / Include Current League filters that fetches all of that manager's current and previous Sleeper leagues and draft picks (2018–present).",
+      "Built 5 secondary sub-tabs inside Draft Start: Typ Mngr Draft Strat (1st-round % and Rds 1–3 strategy), Avg First Picks (average pick round by position + Rds 1–7 history by league), Expected Next Move (Rd 1 → Rd 2/3 follow-up percentages), Team Tendency (clickable NFL team draft heatmap), and Draft Boards (full interactive draft boards for every other league with the manager's picks highlighted)."
+    ]
+  },
+  {
     "version": "V5.135",
     "title": "Curated 7 Color Palettes, Fix Font Family Switching & Thinner Trade Visualizer Lines",
     "category": "UI, Themes & Trades",
