@@ -1,5 +1,15 @@
 [
   {
+    "version": "V5.137",
+    "title": "New Live Sleeper Draft Watcher Tab (Real-Time Polling, Live Board & Available Pool)",
+    "category": "Live Draft",
+    "changes": [
+      "Added a new 'Live Draft' primary tab that watches any live or mock Sleeper draft in real time by polling /v1/draft/{draft_id}, /picks, and /traded_picks on a configurable 3s–15s interval.",
+      "Auto-discovers drafts from your active Sleeper league or lets you paste any Sleeper Draft ID directly, with a 'My Slot' selector showing when you're on the clock or how many picks away your turn is.",
+      "Built 3 secondary sub-tabs: Live Board (pulsing ON CLOCK cell, snake/linear/3rd-round-reversal & traded-pick tracking, position highlights), Pick Feed & Rosters (latest 25 picks + positional counts drafted per manager), and Available Pool (live-filtered undrafted NFL players)."
+    ]
+  },
+  {
     "version": "V5.136",
     "title": "New Locked 'Draft Start' Cross-League Manager Draft Scout Tab",
     "category": "Draft Scouting",
