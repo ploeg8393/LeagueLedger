@@ -1,5 +1,15 @@
 [
   {
+    "version": "V5.139",
+    "title": "3-Second Live Draft Polling & Draft Room Opponent Scout Sub-Tab",
+    "category": "Live Draft",
+    "changes": [
+      "Set the Live Draft default poll interval to 3 seconds (3000ms) based on Sleeper's ~15-second edge-cache refresh cycle.",
+      "Added a new 'Opponent Scout' secondary sub-tab inside Live Draft that lists every slot/manager in the current pre-draft or live draft room and pulls their historical Sleeper draft tendencies (Last 2, 3, 5 seasons, or All 2018+).",
+      "Added one-click per-user Scout and 'Scout All Opponents' buttons showing Rd 1 position splits, Rds 1–3 build style, average first-pick round by position, live drafted roster counts, and expandable Rd 1 → Rd 2 next-move and favorite NFL team breakdowns."
+    ]
+  },
+  {
     "version": "V5.138",
     "title": "1-Second Live Draft Polling & Full API Call / Change-Rate Log",
     "category": "Live Draft",
