@@ -1,5 +1,15 @@
 [
   {
+    "version": "V5.138",
+    "title": "1-Second Live Draft Polling & Full API Call / Change-Rate Log",
+    "category": "Live Draft",
+    "changes": [
+      "Set the Live Draft default poll interval to 1 second (1000ms) and optimized the fast loop to poll only /picks every 1s (60 calls/min) while refreshing draft metadata & traded_picks every 15s (keeping total load under ~68 calls/min).",
+      "Added a new 'API Call Log' secondary sub-tab inside Live Draft that records every request sent, response latency, HTTP status, pick count, whether draft data changed, and seconds elapsed since the previous change.",
+      "Added live rolling 60-second calls/min, average change-interval, and latency badges, a 'Changes Only' filter toggle, and one-click CSV and JSON log exports."
+    ]
+  },
+  {
     "version": "V5.137",
     "title": "New Live Sleeper Draft Watcher Tab (Real-Time Polling, Live Board & Available Pool)",
     "category": "Live Draft",
